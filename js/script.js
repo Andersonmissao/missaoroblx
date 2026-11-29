@@ -804,7 +804,27 @@
         var avatar = document.createElement("span");
         avatar.className = "feed__avatar";
         avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = perfil.name.charAt(0).toUpperCase();
+        var avatar_inicial = document.createElement("span");
+        avatar_inicial.className = "feed__avatar-inicial";
+        avatar_inicial.textContent = perfil.name.charAt(0).toUpperCase();
+        var avatar_imagem = document.createElement("img");
+        avatar_imagem.className = "feed__avatar-img";
+        avatar_imagem.alt = "Avatar de " + perfil.name + " no Roblox";
+        avatar_imagem.decoding = "async";
+        avatar_imagem.referrerPolicy = "no-referrer";
+        var avatar_fallback = "https://www.roblox.com/headshot-thumbnail/image?userId=" +
+          encodeURIComponent(perfil.id) + "&width=150&height=150&format=png";
+        avatar_imagem.onload = function () {
+          avatar_imagem.classList.add("is-loaded");
+        };
+        avatar_imagem.onerror = function () {
+          avatar_imagem.classList.remove("is-loaded");
+          if (avatar_imagem.src !== avatar_fallback) avatar_imagem.src = avatar_fallback;
+          else avatar_imagem.hidden = true;
+        };
+        avatar.appendChild(avatar_inicial);
+        avatar.appendChild(avatar_imagem);
+        avatar_imagem.src = perfil.avatarUrl || avatar_fallback;
 
         var corpo = document.createElement("div");
         corpo.className = "feed__corpo";
