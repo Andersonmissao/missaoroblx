@@ -432,8 +432,8 @@ p { text-wrap: pretty; }
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 999px;
-  background: #F04444;
-  box-shadow: 0 0 0 3px color-mix(in oklab, #F04444 22%, transparent);
+  background: #22C55E;
+  box-shadow: 0 0 0 3px color-mix(in oklab, #22C55E 22%, transparent);
   animation: pulso-vivo 1.8s ease-in-out infinite;
 }
 
