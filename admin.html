@@ -482,7 +482,7 @@
           document.getElementById("pedidos-anterior").disabled = pagina_pedidos === 0;
           document.getElementById("pedidos-proxima").disabled = !data.hasMore;
           lista.textContent = "";
-          mensagem.textContent = data.totalNicks + " nick(s) único(s) no total";
+          mensagem.textContent = data.totalNicks + " Nicks";
           if (!data.pedidos.length) {
             lista.innerHTML = '<tr><td class="vazio" colspan="3">Nenhum pedido encontrado.</td></tr>';
             return;
