@@ -437,6 +437,19 @@ p { text-wrap: pretty; }
   animation: pulso-vivo 1.8s ease-in-out infinite;
 }
 
+.recebidos__vivo--demo::before {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-veu);
+  animation: none;
+}
+
+.recebidos__nota {
+  margin: -0.25rem 0 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
 .feed {
   display: grid;
   gap: 0.6rem;
