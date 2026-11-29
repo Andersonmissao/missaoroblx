@@ -295,6 +295,7 @@
       "Agora é a hora da missão.",
       "Toque no botão vermelho em entrar, onde o dedinho está apontando.",
       "Lá dentro, toque em Entre agora e espere o aplicativo abrir sozinho.",
+      "Se sim! Clique em finalizar e aguarde enquanto conferimos tudo antes de enviar seus robux.",
       "Quando o aplicativo carregar, não mexa, aguarde aparecer a mensagem Você ajudou."
     ];
     var falas_confirmacao = [
