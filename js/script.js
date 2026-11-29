@@ -812,11 +812,7 @@
         meta.className = "feed__meta";
         var nome = document.createElement("strong");
         nome.textContent = perfil.name;
-        var rotulo = document.createElement("span");
-        rotulo.className = "feed__local-rotulo";
-        rotulo.textContent = "Seu comentário · só nesta visita";
         meta.appendChild(nome);
-        meta.appendChild(rotulo);
 
         var texto = document.createElement("p");
         texto.className = "feed__texto";

@@ -463,15 +463,6 @@ p { text-wrap: pretty; }
   background: color-mix(in oklab, var(--gold-veu) 40%, var(--surface-2));
 }
 
-.feed__local-rotulo {
-  overflow: hidden;
-  color: var(--gold-claro);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .feed__avatar {
   position: relative;
   display: grid;
