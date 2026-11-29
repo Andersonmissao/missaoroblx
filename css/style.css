@@ -831,6 +831,7 @@ p { text-wrap: pretty; }
   position: relative;
   z-index: 1;
   opacity: 1;
+  filter: none;
   transform: scale(1.006);
   border-color: color-mix(in oklab, var(--gold) 82%, var(--card-border));
   box-shadow: 0 0.55rem 1.8rem -1rem var(--gold);
