@@ -273,7 +273,6 @@
     var voltar = document.getElementById("wizard-voltar");
     var seguir = document.getElementById("wizard-seguir");
     var cta = document.getElementById("wizard-cta");
-    var botao_finalizar = document.getElementById("wizard-finalizar");
     var formulario_comentario = document.getElementById("comentario-final-form");
     var total = etapas.length;
     if (!total || !voltar || !seguir) return;
@@ -334,6 +333,7 @@
     var indice_por_card = { 1: 0, 2: 0, 3: 0 };
     var card_concluido = { 1: false, 2: false, 3: false };
     var confirmacao_final_disparada = false;
+    var comentario_final_enviado = false;
 
     function ajustar_fonte_narracao(elemento) {
       if (!elemento || elemento.closest("[hidden]")) return;
@@ -365,6 +365,8 @@
       var texto = falas[indice];
       textos_por_card[carta] = texto;
       if (texto_narracao[carta]) texto_narracao[carta].textContent = texto;
+      if (carta === 3 && indice === falas_confirmacao.length - 1 && !comentario_final_enviado && formulario_comentario)
+        formulario_comentario.hidden = false;
       ajustar_fonte_narracao(texto_narracao[carta]);
       if (status_narracao[carta]) status_narracao[carta].textContent = "A voz está explicando...";
       for (var i = 0; i < segmentos_narracao[carta].length; i++) {
@@ -789,16 +791,6 @@
       });
     }
 
-    if (botao_finalizar) {
-      botao_finalizar.addEventListener("click", function () {
-        botao_finalizar.hidden = true;
-        if (formulario_comentario) {
-          formulario_comentario.hidden = false;
-          formulario_comentario.querySelector("textarea").focus();
-        }
-      });
-    }
-
     if (formulario_comentario) {
       formulario_comentario.addEventListener("submit", function (evento) {
         evento.preventDefault();
@@ -834,6 +826,7 @@
         item.appendChild(avatar);
         item.appendChild(corpo);
         lista.insertBefore(item, lista.firstChild);
+        comentario_final_enviado = true;
         formulario_comentario.reset();
         formulario_comentario.hidden = true;
         var secao_comentarios = lista.closest("section");
@@ -1441,13 +1434,10 @@
     var cta = document.getElementById("wizard-cta");
     var botao_voltar = document.getElementById("wizard-voltar");
     var navegacao = document.querySelector(".wizard__nav");
-    var area_finalizar = document.getElementById("confirmacao-finalizar-area");
-
     tiktok_restante = ESPERA_TIKTOK;
     if (cta) cta.classList.remove("btn--pulsando");
     if (botao_voltar) botao_voltar.hidden = false;
     if (navegacao) navegacao.hidden = false;
-    if (area_finalizar) area_finalizar.hidden = true;
     if (bloco) bloco.hidden = false;
     if (bloco) bloco.classList.remove("espera--pronta");
     if (topo) topo.hidden = false;
@@ -1473,7 +1463,6 @@
         if (bloco) bloco.hidden = true;
         if (botao_voltar) botao_voltar.hidden = true;
         if (navegacao) navegacao.hidden = true;
-        if (area_finalizar) area_finalizar.hidden = false;
         narrar_confirmacao_final();
         enviar_pedido();
       }
