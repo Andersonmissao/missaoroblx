@@ -829,8 +829,7 @@
         comentario_final_enviado = true;
         formulario_comentario.reset();
         formulario_comentario.hidden = true;
-        var secao_comentarios = lista.closest("section");
-        if (secao_comentarios) secao_comentarios.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
