@@ -826,7 +826,6 @@
         item.appendChild(avatar);
         item.appendChild(corpo);
         lista.insertBefore(item, lista.firstChild);
-        limitar_feed(lista, FEED_TOTAL);
         comentario_final_enviado = true;
         formulario_comentario.reset();
         formulario_comentario.hidden = true;
@@ -1042,7 +1041,7 @@
     });
   }
 
-  /* Nomes de demonstração: as bases e os sufixos geram mais de 1.800 nicks. */
+  /* Nomes: as bases combinadas com os sufixos geram mais de 1.200 nicks diferentes. */
 
   var NOME_BASES = [
     "Gabs", "Lipe", "Yuri", "Juju", "Maria", "Pedrinho", "Cat", "Milinho",
@@ -1051,10 +1050,7 @@
     "Nick", "Lorena", "Gui", "Manu", "Arthur", "Yasmin", "Zeca", "Pyx",
     "Shirley", "Nathan", "Alice", "Breno", "Melzinha", "Igor", "Rebeca",
     "Samuka", "Nicoly", "Leo", "Ayla", "Junin", "Emilly", "Tuca", "Kaka",
-    "Sofia", "Vini", "Helo", "Ryan", "Ana", "Jhonny", "Lari", "Peu",
-    "Ravi", "Pixel", "Noah", "Flora", "Blaze", "Cloud", "Zyro", "Vicky",
-    "Celeste", "Onyx", "Bolt", "Spark", "Neko", "Choco", "Moon", "Ghost",
-    "Shadow", "Storm", "Neon", "Candy", "Tiger", "Dragon", "Mika", "Luna"
+    "Sofia", "Vini", "Helo", "Ryan", "Ana", "Jhonny", "Lari", "Peu"
   ];
 
   var NOME_SUFIXOS = [
@@ -1064,36 +1060,35 @@
   ];
 
   var FEED_TEXTOS = [
-    "Fiz a missão e recebi, obrigado!",
-    "Consegui concluir e recebi certinho.",
-    "Recebi no meu nick, valeu!",
-    "Finalizei os passos e deu certo.",
-    "Recebi, muito obrigado!",
-    "Tudo certo por aqui, valeu!",
-    "Concluí a missão e recebi.",
-    "Deu certo para mim, obrigado!",
-    "Recebi certinho, gostei!",
-    "Fiz os passos e consegui receber.",
-    "Obrigado, recebi!",
-    "Consegui completar a missão.",
-    "Recebi certinho no meu perfil.",
-    "Missão concluída, deu tudo certo!",
-    "Valeu, consegui receber.",
-    "Concluí tudo e recebi.",
-    "Recebi, deu certo!",
-    "Fiz a missão até o fim, obrigado!",
-    "Tudo certo, consegui!",
-    "Recebi certinho, valeu mesmo!",
-    "Consegui completar, obrigado!",
-    "Missão finalizada com sucesso.",
-    "Recebi no perfil que informei.",
-    "Deu certo, muito obrigado!",
-    "Concluí os passos e consegui.",
-    "Recebi, valeu pela experiência!",
-    "Fiz tudo e deu certo.",
-    "Consegui receber, obrigado!"
+    "demorou 2 dias mas caiu certinho",
+    "meu primo tbm recebeu, é real",
+    "recebi 10k agora, tô passado",
+    "falaram 2 a 7 dias, no 4º dia caiu",
+    "achei q era fake mas caiu na hora kkkkk",
+    "melhor site que já usei, sério",
+    "caiu tudo na conta, obrigada msm",
+    "fiz tudo direitinho e deu bom",
+    "usei conta nova no tiktok lite e foi",
+    "mandei a print e no outro dia chegou",
+    "testei com 100 primeiro, funcionou",
+    "já é a segunda vez que recebo",
+    "meu irmão não acreditou kkkk",
+    "chegou certinho no nick que eu botei",
+    "só demorou pq mandei a print errada",
+    "valeu demais, comprei minha skin",
+    "tava desconfiado mas veio mesmo",
+    "recebi ontem de noite, tudo certo",
+    "indiquei pros amigos da escola",
+    "sério q funciona mesmo?? recebi agr",
+    "caiu 1.700 pra mim, top demais",
+    "segui os 4 passos e foi tranquilo",
+    "primeira vez que dá certo pra mim",
+    "obrigado, tava querendo esse jogo",
+    "chegou no mesmo dia, rapidinho",
+    "conferi na conta e tava lá",
+    "meu amigo recebeu 5k, agora eu tbm",
+    "processo simples, valeu mesmo"
   ];
-  var FEED_TOTAL = 5;
 
   var NOMES = (function () {
     var todos = [];
@@ -1173,15 +1168,21 @@
     item.innerHTML =
       '<span class="feed__avatar">' +
       '<span class="feed__avatar-inicial" aria-hidden="true"></span>' +
+      '<img class="feed__avatar-img" alt="" decoding="async" referrerpolicy="no-referrer">' +
       "</span>" +
       '<div class="feed__corpo">' +
       '<p class="feed__meta"><strong></strong>' +
+      '<svg class="feed__selo" viewBox="0 0 24 24" aria-label="verificado" role="img">' +
+      '<circle cx="12" cy="12" r="10"/>' +
+      '<path d="m8 12.4 2.6 2.6L16 9.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      "</svg>" +
       '<span class="feed__tempo"></span></p>' +
       '<p class="feed__texto"></p>' +
       "</div>";
 
     var avatar = item.querySelector(".feed__avatar");
     avatar.querySelector(".feed__avatar-inicial").textContent = nome.charAt(0).toUpperCase();
+    carregar_avatar_feed(avatar, nome);
     item.querySelector(".feed__meta strong").textContent = nome;
     item.querySelector(".feed__texto").textContent = texto;
 
@@ -1195,7 +1196,7 @@
     var lista = document.getElementById("feed-recebidos");
     if (!lista) return;
 
-    var TOTAL = FEED_TOTAL;
+    var TOTAL = 6;
     var textos_recentes = [];
 
     function proximo_texto() {
@@ -1246,26 +1247,15 @@
       if (!document.hidden) envelhecer(15);
     }, 15000);
 
-    var intervalos = [2000, 5000, 10000, 20000, 35000, 50000, 70000, 90000];
-
+    /* Troca lenta: um comentario novo a cada 2 a 5 minutos. */
     function agendar_feed() {
       setTimeout(function () {
         adicionar();
         agendar_feed();
-      }, sortear(intervalos));
+      }, 120000 + Math.random() * 180000);
     }
 
     agendar_feed();
-  }
-
-  function limitar_feed(lista, limite) {
-    while (lista.children.length > limite) {
-      var remover = lista.lastElementChild;
-      if (remover && remover.classList.contains("feed__item--local"))
-        remover = remover.previousElementSibling;
-      if (!remover) break;
-      lista.removeChild(remover);
-    }
   }
 
   function iniciar_popups() {
