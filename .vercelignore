@@ -1,4 +1,9 @@
-.env*
+﻿.env*
 cookies.txt
 database/
+images/exemplo-convite.png
+images/icone 3.png
+images/icone 4.png
+images/icone robux.png
 saveweb2zip-com-missaorobux-com-br/
+server.js

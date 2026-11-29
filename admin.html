@@ -3,70 +3,570 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin | Pedidos</title>
+  <title>Admin | Pedidos e promoções</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101218; color: #f6f7fb; }
-    * { box-sizing: border-box; } body { margin: 0; background: #101218; } main { width: min(1180px, calc(100% - 32px)); margin: 40px auto; }
-    h1 { margin: 0 0 8px; font-size: 28px; } p { color: #aeb5c4; } section { background: #191d27; border: 1px solid #2c3342; border-radius: 10px; padding: 20px; margin-top: 24px; }
-    .login { max-width: 440px; margin: 80px auto; } label { display: grid; gap: 7px; color: #cbd2df; font-size: 13px; margin-top: 14px; } input, select, button { width: 100%; font: inherit; border-radius: 6px; border: 1px solid #3a4354; padding: 10px 12px; background: #10141c; color: #fff; } button { cursor: pointer; background: #e4b84c; color: #17130a; border-color: #e4b84c; font-weight: 700; margin-top: 16px; } button.secundario { width: auto; background: transparent; color: #f6f7fb; border-color: #59657b; margin: 0; }
-    .topo, .filtros { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .filtros { margin: 20px 0 10px; } .filtros label { min-width: 190px; flex: 1; margin: 0; } .mensagem { min-height: 20px; color: #e4b84c; }
-    .rolagem { overflow-x: auto; } table { width: 100%; border-collapse: collapse; min-width: 820px; } th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #2c3342; vertical-align: top; } th { color: #aeb5c4; font-size: 12px; text-transform: uppercase; white-space: nowrap; } td small { color: #aeb5c4; display: block; margin-top: 3px; } a { color: #e4b84c; white-space: nowrap; } .vazio { color: #aeb5c4; text-align: center; padding: 28px; }
-    button.perigo { width: auto; margin: 0; border-color: #a94747; background: #7b2929; color: #fff; } button.perigo:hover { background: #963535; } button:disabled { cursor: wait; opacity: 0.65; }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 600 800;
+      font-display: swap;
+      src: url("fonts/sora-latin.woff2") format("woff2");
+    }
+
+    @font-face {
+      font-family: "Manrope";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/manrope-latin.woff2") format("woff2");
+    }
+
+    :root {
+      color-scheme: dark;
+      --background: #292A2D;
+      --surface: #1F1F21;
+      --surface-2: #29292B;
+      --foreground: #FFFFFF;
+      --muted: #A6A6A6;
+      --border: rgb(255 255 255 / 0.12);
+      --border-strong: rgb(255 255 255 / 0.22);
+      --gold: #D6B354;
+      --gold-light: #E5C66A;
+      --gold-dark: #B8963E;
+      --button-text: #292A2D;
+      --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Sora", var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      display: flow-root;
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgb(182 157 79 / 0.14), transparent 34rem),
+        linear-gradient(180deg, #77704F 0%, #56574F 26%, #3E3F42 58%, #292A2D 100%);
+      color: var(--foreground);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      background-image: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.03));
+      background-size: 100% 100%;
+      content: "";
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(1560px, calc(100% - 32px));
+      margin: 30px auto;
+    }
+
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: var(--font-display); }
+    h1 { color: var(--gold-light); font-size: clamp(1.55rem, 3vw, 2.15rem); line-height: 1.2; }
+    h2 { color: var(--foreground); font-size: 1.05rem; line-height: 1.3; }
+    p { color: var(--muted); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: 0.65; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .admin-header, .panel-heading, .panel-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .admin-header { margin-bottom: 22px; }
+    .admin-heading-copy { display: grid; gap: 5px; }
+    .eyebrow { color: var(--gold); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    .admin-subtitle { font-size: 0.88rem; }
+    .auto-status { font-size: 0.75rem; }
+    .auto-status::before { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.45rem; border-radius: 50%; background: var(--gold); content: ""; vertical-align: 0.05rem; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.42fr) minmax(360px, 1fr) minmax(300px, 0.78fr);
+      align-items: start;
+      gap: 12px;
+    }
+    .panel, .admin-login {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      background: var(--surface);
+      box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.9);
+    }
+    .panel-heading { align-items: flex-start; margin-bottom: 8px; }
+    .panel-heading-copy { display: grid; gap: 4px; }
+    .panel-heading-copy p { font-size: 0.8rem; }
+    .panel-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .panel-actions--start { justify-content: flex-start; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+      transition: filter 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+    .button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .button svg { width: 1rem; height: 1rem; flex: none; }
+    .button--primary {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: var(--button-text);
+      box-shadow: 0 0 20px rgb(214 179 84 / 0.12);
+    }
+    .button--secondary { border-color: var(--gold); background: var(--gold); color: var(--button-text); }
+    .button--danger { border-color: var(--gold); background: var(--gold); color: var(--button-text); }
+    .button--danger:hover { background: var(--gold-light); }
+    #alternar-promocao.ativada { border-color: var(--gold); background: var(--gold); color: var(--button-text); }
+    .panel-actions .button { width: auto; }
+
+    .mensagem { min-height: 1.35rem; margin: 8px 0 10px; color: var(--gold); font-size: 0.8rem; font-weight: 700; }
+    .rolagem {
+      max-height: min(65vh, 680px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      overscroll-behavior: contain;
+      scrollbar-color: var(--gold-dark) var(--surface);
+      scrollbar-width: thin;
+    }
+    table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+    th { position: sticky; z-index: 1; top: 0; background: var(--surface-2); color: var(--muted); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    th:nth-child(1) { width: 43%; }
+    th:nth-child(2) { width: 37%; }
+    th:nth-child(3) { width: 20%; }
+    td { color: var(--foreground); font-size: 0.78rem; }
+    td:nth-child(2), td:nth-child(3) { white-space: nowrap; }
+    .nick-celula { display: inline-flex; align-items: center; gap: 7px; }
+    .nick-repeticoes {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 2px;
+      color: rgb(255 255 255 / 0.62);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgb(214 179 84 / 0.045); }
+    .vazio { padding: 24px; color: var(--muted); text-align: center; }
+    .paginacao { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 0.78rem; }
+
+    .painel-lateral { display: grid; gap: 14px; min-width: 0; }
+    .promocao, .link-tiktok { display: grid; gap: 12px; }
+    .panel-description { font-size: 0.8rem; }
+    label { display: grid; gap: 6px; color: var(--foreground); font-size: 0.78rem; font-weight: 700; }
+    input {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.65rem;
+      background: var(--surface-2);
+      color: var(--foreground);
+    }
+    input::placeholder { color: color-mix(in oklab, var(--muted) 70%, transparent); }
+    .campos-promocao { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 10px; }
+    .quantidade-fracao { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+    .quantidade-fracao span { color: var(--muted); font-size: 0.75rem; }
+    .preview { padding: 12px; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); text-align: center; }
+    .preview strong, .preview span { display: block; }
+    .preview strong { color: var(--gold); font-size: 0.78rem; }
+    .preview span { margin-top: 3px; color: var(--foreground); font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+    .status-promocao { color: var(--muted); font-size: 0.78rem; }
+    .status-promocao[data-ativa="true"] { color: var(--gold-light); }
+    .promocao > .button { width: 100%; }
+    .previa-link { display: grid; justify-items: center; gap: 8px; }
+    .previa-link__janela {
+      display: grid;
+      place-items: center;
+      width: min(100%, 380px);
+      height: 422px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      background: var(--surface);
+    }
+    .previa-link__janela iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--surface); pointer-events: none; }
+    .previa-link__placeholder { display: grid; width: 100%; height: 100%; place-content: center; gap: 8px; padding: 18px; color: var(--muted); font-size: 0.75rem; text-align: center; }
+    .previa-link__placeholder svg { width: 1.6rem; height: 1.6rem; margin: 0 auto; color: var(--gold); }
+    .previa-link__status { max-width: 32rem; color: var(--muted); font-size: 0.7rem; text-align: center; }
+
+    .admin-login { width: min(440px, 100%); margin: clamp(50px, 12vh, 120px) auto; }
+    .admin-login h1 { margin-bottom: 6px; font-size: 1.65rem; }
+    .admin-login form { display: grid; gap: 12px; margin-top: 18px; }
+    .admin-login form label { gap: 6px; }
+    .admin-login .button { width: 100%; }
+    .login-description { font-size: 0.85rem; }
+
+    @media (max-width: 1180px) {
+      main { width: calc(100% - 32px); }
+      .workspace { grid-template-columns: minmax(380px, 1.35fr) minmax(330px, 1fr); }
+      .promocao { grid-column: 1 / -1; }
+    }
+    @media (max-width: 900px) {
+      main { width: min(100% - 36px, 720px); margin: 22px auto; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .rolagem { max-height: min(54vh, 520px); }
+    }
+    @media (max-width: 560px) {
+      main { width: calc(100% - 24px); margin: 16px auto; }
+      .admin-header { align-items: flex-start; gap: 8px; }
+      .admin-header .button { min-height: 36px; padding: 0.45rem 0.65rem; }
+      .panel, .admin-login { padding: 14px; border-radius: 0.85rem; }
+      .panel-heading { flex-direction: column; }
+      .panel-actions { width: 100%; justify-content: flex-start; }
+      .panel-actions .button { flex: 1 1 auto; }
+      .campos-promocao { grid-template-columns: 1fr; }
+      .rolagem { max-height: 52vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* Paleta solicitada */
+    h1, h2, p, .eyebrow, .mensagem, .preview strong,
+    .preview span, .status-promocao {
+      color: #FFFFFF;
+    }
+    .nick-repeticoes { color: rgb(255 255 255 / 0.62); }
   </style>
 </head>
 <body>
   <main>
-    <section id="login" class="login"><h1>Pedidos</h1><p>Acesso administrativo</p><form id="login-form"><label>Usuário<input name="usuario" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label><p id="login-mensagem" class="mensagem"></p><button type="submit">Entrar</button></form></section>
-    <div id="painel" hidden><div class="topo"><div><h1>Pedidos</h1><p>Pedidos registrados no SQLite local.</p></div><button id="sair" class="secundario" type="button">Sair</button></div><section><div class="filtros"><label>Pesquisar por nick<input id="filtro-nick" type="search" placeholder="Ex.: Builderman"></label><label>Status<select id="filtro-status"><option value="">Todos</option><option>Pendente</option><option>Concluído</option></select></label><label>Ordenação<select id="filtro-ordem"><option value="desc">Mais recentes primeiro</option><option value="asc">Mais antigos primeiro</option></select></label><button id="atualizar" class="secundario" type="button">Atualizar</button></div><p id="mensagem" class="mensagem"></p><div class="rolagem"><table><thead><tr><th>ID</th><th>Nick Roblox</th><th>Data/Hora</th><th>Comprovante</th><th>Status</th></tr></thead><tbody id="lista"></tbody></table></div></section></div>
+    <section id="login" class="admin-login">
+      <p class="eyebrow">Área restrita</p>
+      <h1>Administração</h1>
+      <p class="login-description">Entre para gerenciar pedidos e configurações do site.</p>
+      <form id="login-form">
+        <label>Usuário<input name="usuario" autocomplete="username" required></label>
+        <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+        <p id="login-mensagem" class="mensagem"></p>
+        <button class="button button--primary" type="submit">Entrar</button>
+      </form>
+    </section>
+    <div id="painel" hidden>
+      <header class="admin-header">
+        <div class="admin-heading-copy">
+          <p class="eyebrow">Missão Robux · Administração</p>
+          <h1>Painel administrativo</h1>
+        </div>
+        <button id="sair" class="button button--secondary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+          Sair
+        </button>
+      </header>
+      <div class="workspace">
+        <section class="panel pedidos-panel" aria-labelledby="pedidos-titulo">
+          <div class="panel-heading">
+            <div class="panel-heading-copy">
+              <h2 id="pedidos-titulo">Cliques registrados</h2>
+            </div>
+            <div class="panel-actions">
+              <button id="atualizar" class="button button--secondary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path></svg>
+                Atualizar
+              </button>
+              <button id="limpar-tudo" class="button button--danger" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path></svg>
+                Excluir tudo
+              </button>
+            </div>
+          </div>
+          <p id="mensagem" class="mensagem" aria-live="polite"></p>
+          <div class="rolagem" role="region" aria-label="Lista de cliques registrados" tabindex="0">
+            <table>
+              <thead><tr><th>Nick</th><th>Data/Hora</th><th>Status</th></tr></thead>
+              <tbody id="lista"></tbody>
+            </table>
+          </div>
+          <div class="paginacao">
+            <span id="pagina-info">Página 1/1</span>
+            <div class="panel-actions">
+              <button id="pedidos-inicio" class="button button--secondary" type="button" disabled>Voltar ao início</button>
+              <button id="pedidos-anterior" class="button button--secondary" type="button" disabled>Anterior</button>
+              <button id="pedidos-proxima" class="button button--secondary" type="button" disabled>Próxima</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel link-tiktok" aria-labelledby="link-tiktok-titulo">
+          <div>
+            <h2 id="link-tiktok-titulo">Link da missão</h2>
+            <p class="panel-description">Atualize o destino do botão da missão.</p>
+          </div>
+          <label for="url-tiktok">Link do TikTok
+            <input id="url-tiktok" type="url" inputmode="url" maxlength="2048" placeholder="https://www.tiktok.com/..." required>
+          </label>
+          <p id="status-link-tiktok" class="status-promocao" aria-live="polite"></p>
+          <div class="previa-link">
+            <div class="previa-link__janela">
+              <iframe id="previa-link-tiktok" title="Prévia visual do link da missão" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
+              <div class="previa-link__placeholder" id="previa-link-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"></rect><path d="M9 5h6M11 18h2"></path></svg>
+                <span>Digite um link HTTPS do TikTok para ver a prévia.</span>
+              </div>
+            </div>
+            <p class="previa-link__status" id="previa-link-status" aria-live="polite">A prévia aparecerá aqui.</p>
+          </div>
+          <button id="atualizar-link-tiktok" class="button button--primary" type="button">Atualizar link</button>
+        </section>
+        <section class="panel promocao" aria-labelledby="promocao-titulo">
+          <div>
+            <h2 id="promocao-titulo">Promoção em destaque</h2>
+            <p class="panel-description">As alterações são salvas automaticamente.</p>
+          </div>
+          <div class="campos-promocao">
+            <label for="quantidade-usuarios">Quantidade de usuários
+              <div class="quantidade-fracao">
+                <input id="quantidade-usuarios" type="number" min="1" max="1000000" step="1" value="1" required aria-label="Quantidade atual de usuários">
+                <span>de</span>
+                <input id="quantidade-usuarios-total" type="number" min="1" max="1000000" step="1" value="1" required aria-label="Quantidade total de usuários">
+              </div>
+            </label>
+            <label for="quantidade-robux">Quantidade de Robux
+              <input id="quantidade-robux" type="number" min="1" max="1000000" step="1" value="30000" required>
+            </label>
+          </div>
+          <div class="preview" aria-live="polite">
+            <strong id="preview-usuarios">Você é o usuário 1/1</strong>
+            <span id="preview-robux">Resgate seus 30.000 Robux</span>
+          </div>
+          <p class="status-promocao" id="status-promocao" data-ativa="false" aria-live="polite">Promoção desativada</p>
+          <button id="alternar-promocao" class="button button--secondary" type="button">Ativar promoção</button>
+        </section>
+      </div>
+    </div>
   </main>
   <script>
     (function () {
-      var login = document.getElementById("login"), painel = document.getElementById("painel"), lista = document.getElementById("lista"), mensagem = document.getElementById("mensagem"), atualizando = false, intervalo_atualizacao = null;
-      var limpar_tudo = document.createElement("button"); limpar_tudo.id = "limpar-tudo"; limpar_tudo.className = "perigo"; limpar_tudo.type = "button"; limpar_tudo.textContent = "Excluir tudo"; painel.querySelector(".topo").appendChild(limpar_tudo);
-      function resposta(res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok) throw new Error(data.error || "Não foi possível acessar os pedidos."); return data; }); }
-      function carregar() {
-        if (atualizando) return;
+      var login = document.getElementById("login"), painel = document.getElementById("painel"), lista = document.getElementById("lista"), mensagem = document.getElementById("mensagem"), limpar_tudo = document.getElementById("limpar-tudo"), atualizando = false, ultima_atualizacao = 0, intervalo_atualizacao = null, pagina_pedidos = 0, tem_proxima_pagina = false, promocao_ativa = false, salvando_promocao = false, promocao_suja = false, promocao_versao = 0, temporizador_salvar_promocao = null, link_tiktok_sujo = false;
+      function resposta(res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok) { var error = new Error(data.error || "Não foi possível acessar o painel."); error.status = res.status; throw error; } return data; }); }
+      function dados_promocao() { return { ativa: promocao_ativa, quantidade_usuarios: Number(document.getElementById("quantidade-usuarios").value), quantidade_usuarios_total: Number(document.getElementById("quantidade-usuarios-total").value), quantidade_robux: Number(document.getElementById("quantidade-robux").value) }; }
+      function formatar_numero(valor) { return Number(valor).toLocaleString("pt-BR"); }
+      function atualizar_preview() { var dados = dados_promocao(); document.getElementById("preview-usuarios").textContent = "Você é o usuário " + dados.quantidade_usuarios + "/" + dados.quantidade_usuarios_total; document.getElementById("preview-robux").textContent = "Resgate seus " + formatar_numero(dados.quantidade_robux) + " Robux"; }
+      function atualizar_status_promocao() { var status = document.getElementById("status-promocao"), botao = document.getElementById("alternar-promocao"); status.textContent = promocao_ativa ? "Promoção ativa no site" : "Promoção desativada"; status.dataset.ativa = String(promocao_ativa); botao.textContent = promocao_ativa ? "Desativar promoção" : "Ativar promoção"; botao.classList.toggle("ativada", promocao_ativa); }
+      function aplicar_promocao(data) {
+        promocao_ativa = data.ativa;
+        document.getElementById("quantidade-usuarios").value = data.quantidade_usuarios;
+        document.getElementById("quantidade-usuarios-total").value = data.quantidade_usuarios_total;
+        document.getElementById("quantidade-robux").value = data.quantidade_robux;
+        atualizar_preview(); atualizar_status_promocao();
+      }
+      var temporizador_previa_link = null;
+      function atualizar_previa_link(valor) {
+        var frame = document.getElementById("previa-link-tiktok"), placeholder = document.getElementById("previa-link-placeholder"), previewStatus = document.getElementById("previa-link-status"), url;
+        if (temporizador_previa_link) clearTimeout(temporizador_previa_link);
+        try {
+          url = new URL(valor.trim());
+          if (url.protocol !== "https:" || !(url.hostname === "tiktok.com" || url.hostname.endsWith(".tiktok.com")) || url.username || url.password) throw new Error("Informe um link HTTPS do TikTok para exibir a prévia.");
+        } catch (error) {
+          frame.hidden = true;
+          placeholder.hidden = false;
+          frame.removeAttribute("src");
+          frame.dataset.url = "";
+          previewStatus.textContent = valor.trim() ? "A prévia está disponível para links HTTPS do TikTok." : "A prévia aparecerá aqui.";
+          return;
+        }
+        if (frame.dataset.url === url.href && !frame.hidden) return;
+        frame.hidden = true;
+        placeholder.hidden = false;
+        frame.removeAttribute("src");
+        frame.dataset.url = "";
+        previewStatus.textContent = "Carregando prévia...";
+        temporizador_previa_link = setTimeout(function () {
+          frame.dataset.url = url.href;
+          frame.hidden = false;
+          placeholder.hidden = true;
+          frame.src = url.href;
+          previewStatus.textContent = "Prévia somente para visualização; o conteúdo não é clicável.";
+        }, 350);
+      }
+      function aplicar_link_tiktok(url) {
+        document.getElementById("url-tiktok").value = url;
+        document.getElementById("status-link-tiktok").textContent = "";
+        atualizar_previa_link(url);
+      }
+      function salvar_link_tiktok() {
+        var campo = document.getElementById("url-tiktok"), botao = document.getElementById("atualizar-link-tiktok"), status = document.getElementById("status-link-tiktok");
+        if (!campo.reportValidity()) return;
+        botao.disabled = true; campo.disabled = true; status.textContent = "Atualizando link...";
+        fetch("/api/configuracao/tiktok", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: campo.value.trim() }) }).then(resposta).then(function (data) {
+          campo.value = data.url; link_tiktok_sujo = false; status.textContent = "Link atualizado no site"; atualizar_previa_link(data.url);
+        }).catch(function (error) { status.textContent = error.message; }).finally(function () { botao.disabled = false; campo.disabled = false; });
+      }
+      function campo_invalido_promocao() {
+        var usuarios = document.getElementById("quantidade-usuarios"), total = document.getElementById("quantidade-usuarios-total"), robux = document.getElementById("quantidade-robux");
+        total.setCustomValidity("");
+        if (usuarios.value && total.value && Number(usuarios.value) > Number(total.value)) total.setCustomValidity("O total de usuários deve ser igual ou maior que a quantidade atual.");
+        if (!usuarios.checkValidity()) return usuarios;
+        if (!total.checkValidity()) return total;
+        if (!robux.checkValidity()) return robux;
+        return null;
+      }
+      function agendar_salvamento_promocao(atraso) {
+        if (temporizador_salvar_promocao) clearTimeout(temporizador_salvar_promocao);
+        temporizador_salvar_promocao = setTimeout(function () {
+          temporizador_salvar_promocao = null;
+          salvar_promocao(promocao_ativa, false);
+        }, atraso === undefined ? 600 : atraso);
+      }
+      function salvar_promocao(ativa, reportar_validacao) {
+        if (temporizador_salvar_promocao) { clearTimeout(temporizador_salvar_promocao); temporizador_salvar_promocao = null; }
+        if (salvando_promocao) return;
+        var invalido = campo_invalido_promocao();
+        if (invalido) {
+          if (reportar_validacao) invalido.reportValidity();
+          else document.getElementById("status-promocao").textContent = invalido.validationMessage;
+          return;
+        }
+        salvando_promocao = true;
+        var versao = promocao_versao, botao = document.getElementById("alternar-promocao");
+        botao.disabled = true;
+        var dados = dados_promocao(); dados.ativa = ativa;
+        document.getElementById("status-promocao").textContent = "Salvando promoção...";
+        fetch("/api/promocao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) }).then(resposta).then(function (result) {
+          promocao_ativa = result.promocao.ativa;
+          atualizar_status_promocao();
+          if (promocao_versao === versao) promocao_suja = false;
+          document.getElementById("status-promocao").textContent = promocao_ativa ? "Promoção ativa no site" : "Promoção salva e desativada";
+        }).catch(function (error) { document.getElementById("status-promocao").textContent = error.message; }).finally(function () {
+          salvando_promocao = false;
+          botao.disabled = false;
+          if (promocao_versao > versao) agendar_salvamento_promocao(0);
+        });
+      }
+      function carregar(silencioso) {
+        if (atualizando || (silencioso === true && Date.now() - ultima_atualizacao < 15000)) return;
         atualizando = true;
-        mensagem.textContent = "Carregando...";
-        var params = new URLSearchParams();
-        var nick = document.getElementById("filtro-nick").value.trim();
-        var filtro = document.getElementById("filtro-status").value;
-        params.set("order", document.getElementById("filtro-ordem").value);
-        if (nick) params.set("nick", nick);
-        if (filtro) params.set("status", filtro);
-        fetch("/api/pedidos?" + params.toString(), { cache: "no-store" }).then(resposta).then(function (data) {
+        ultima_atualizacao = Date.now();
+        document.getElementById("pedidos-inicio").disabled = true;
+        document.getElementById("pedidos-anterior").disabled = true;
+        document.getElementById("pedidos-proxima").disabled = true;
+        if (silencioso !== true) mensagem.textContent = "Carregando...";
+        fetch("/api/admin/dashboard?page=" + pagina_pedidos, { cache: "no-store" }).then(resposta).then(function (data) {
+          if (!promocao_suja) aplicar_promocao(data.promocao);
+          if (!link_tiktok_sujo) aplicar_link_tiktok(data.url);
+          tem_proxima_pagina = !!data.hasMore;
+          document.getElementById("pagina-info").textContent = "Página " + (pagina_pedidos + 1) + "/" + data.totalPages;
+          document.getElementById("pedidos-inicio").disabled = pagina_pedidos === 0;
+          document.getElementById("pedidos-anterior").disabled = pagina_pedidos === 0;
+          document.getElementById("pedidos-proxima").disabled = !data.hasMore;
           lista.textContent = "";
-          mensagem.textContent = data.pedidos.length + " pedido(s)";
+          mensagem.textContent = data.totalNicks + " nick(s) único(s) no total";
           if (!data.pedidos.length) {
-            lista.innerHTML = '<tr><td class="vazio" colspan="5">Nenhum pedido encontrado.</td></tr>';
+            lista.innerHTML = '<tr><td class="vazio" colspan="3">Nenhum pedido encontrado.</td></tr>';
             return;
           }
           data.pedidos.forEach(function (pedido) {
             var tr = document.createElement("tr");
-            tr.innerHTML = '<td></td><td><strong></strong><small></small></td><td></td><td></td><td></td>';
-            tr.children[0].textContent = pedido.id;
-            tr.children[1].firstChild.textContent = "@" + pedido.nick_roblox;
-            tr.children[1].lastChild.textContent = pedido.status === "Concluído" ? "Concluído" : pedido.missao_iniciada ? "Iniciado" : "Aguardando início";
-            tr.children[2].textContent = new Date(pedido.data_criacao).toLocaleString("pt-BR");
-            tr.children[3].innerHTML = pedido.comprovante_url ? '<a target="_blank" rel="noopener noreferrer" href="' + pedido.comprovante_url + '">Abrir</a>' : "Não enviado";
-            tr.children[4].textContent = pedido.status === "Concluído" ? "Concluído" : "Pendente";
+            var nickCell = document.createElement("td"), nickContent = document.createElement("span");
+            tr.innerHTML = "<td></td><td></td>";
+            nickContent.className = "nick-celula";
+            var nick = document.createElement("span");
+            nick.textContent = "@" + pedido.nick_roblox;
+            nickContent.appendChild(nick);
+            if (pedido.repeticoes > 1) {
+              var repeticoes = document.createElement("span");
+              repeticoes.className = "nick-repeticoes";
+              repeticoes.textContent = pedido.repeticoes + "x";
+              repeticoes.setAttribute("aria-label", pedido.repeticoes + " aparições deste nick");
+              nickContent.appendChild(repeticoes);
+            }
+            nickCell.appendChild(nickContent);
+            tr.insertBefore(nickCell, tr.firstChild);
+            tr.children[1].textContent = new Date(pedido.data_criacao).toLocaleString("pt-BR");
+            tr.children[2].textContent = pedido.missao_iniciada ? "Iniciado" : "Pendente";
             lista.appendChild(tr);
           });
         }).catch(function (error) {
-          mensagem.textContent = error.message;
+          if (error.status === 401) {
+            if (intervalo_atualizacao) clearInterval(intervalo_atualizacao);
+            intervalo_atualizacao = null;
+            painel.hidden = true;
+            login.hidden = false;
+            document.getElementById("login-mensagem").textContent = "Sua sessão expirou. Entre novamente.";
+          } else {
+            mensagem.textContent = error.message;
+          }
         }).finally(function () {
           atualizando = false;
+          document.getElementById("pedidos-inicio").disabled = pagina_pedidos === 0;
+          document.getElementById("pedidos-anterior").disabled = pagina_pedidos === 0;
+          document.getElementById("pedidos-proxima").disabled = !tem_proxima_pagina;
         });
       }
-      function iniciar_atualizacao_automatica() { if (intervalo_atualizacao) return; intervalo_atualizacao = setInterval(carregar, 60000); }
-      document.getElementById("login-form").onsubmit = function (event) { event.preventDefault(); var dados = Object.fromEntries(new FormData(event.target).entries()); document.getElementById("login-mensagem").textContent = "Entrando..."; fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) }).then(resposta).then(function () { login.hidden = true; painel.hidden = false; carregar(); iniciar_atualizacao_automatica(); }).catch(function (error) { document.getElementById("login-mensagem").textContent = error.message; }); };
+      function iniciar_atualizacao_automatica() { if (intervalo_atualizacao) return; intervalo_atualizacao = setInterval(function () { if (!document.hidden) carregar(true); }, 60000); }
+      function abrir_painel() { login.hidden = true; painel.hidden = false; document.getElementById("login-mensagem").textContent = ""; carregar(); iniciar_atualizacao_automatica(); }
+      document.getElementById("login-form").onsubmit = function (event) { event.preventDefault(); var dados = Object.fromEntries(new FormData(event.target).entries()); document.getElementById("login-mensagem").textContent = "Entrando..."; fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) }).then(resposta).then(abrir_painel).catch(function (error) { document.getElementById("login-mensagem").textContent = error.message; }); };
       document.getElementById("sair").onclick = function () { if (intervalo_atualizacao) { clearInterval(intervalo_atualizacao); intervalo_atualizacao = null; } fetch("/api/admin/logout").finally(function () { painel.hidden = true; login.hidden = false; document.getElementById("login-form").reset(); }); };
-      document.getElementById("atualizar").onclick = carregar; document.getElementById("filtro-status").onchange = carregar; document.getElementById("filtro-ordem").onchange = carregar; document.getElementById("filtro-nick").onkeydown = function (event) { if (event.key === "Enter") carregar(); };
+      document.getElementById("atualizar").onclick = carregar;
+      document.getElementById("pedidos-inicio").onclick = function () { if (pagina_pedidos > 0) { pagina_pedidos = 0; carregar(); } };
+      document.getElementById("pedidos-anterior").onclick = function () { if (pagina_pedidos > 0) { pagina_pedidos -= 1; carregar(); } };
+      document.getElementById("pedidos-proxima").onclick = function () { if (!this.disabled) { pagina_pedidos += 1; carregar(); } };
+      function atualizar_campo_promocao() {
+        promocao_suja = true; promocao_versao += 1; atualizar_preview();
+        document.getElementById("status-promocao").textContent = "Alterações pendentes...";
+        agendar_salvamento_promocao();
+      }
+      document.getElementById("quantidade-usuarios").oninput = atualizar_campo_promocao;
+      document.getElementById("quantidade-usuarios-total").oninput = atualizar_campo_promocao;
+      document.getElementById("quantidade-robux").oninput = atualizar_campo_promocao;
+      document.getElementById("alternar-promocao").onclick = function () { salvar_promocao(!promocao_ativa, true); };
+      document.getElementById("atualizar-link-tiktok").onclick = salvar_link_tiktok;
+      document.getElementById("url-tiktok").addEventListener("input", function () { link_tiktok_sujo = true; atualizar_previa_link(this.value); });
       limpar_tudo.onclick = function () {
-        if (!window.confirm("Excluir todos os pedidos e comprovantes? Esta ação não pode ser desfeita.")) return;
-        limpar_tudo.disabled = true; mensagem.textContent = "Excluindo pedidos e comprovantes...";
-        fetch("/api/pedidos", { method: "DELETE" }).then(resposta).then(function (data) { mensagem.textContent = data.deleted + " pedido(s) excluído(s)."; carregar(); }).catch(function (error) { mensagem.textContent = error.message; }).finally(function () { limpar_tudo.disabled = false; });
+        if (!window.confirm("Excluir todos os pedidos? Esta ação não pode ser desfeita.")) return;
+        limpar_tudo.disabled = true;
+        mensagem.textContent = "Exclindo pedidos...";
+        lista.textContent = "";
+        pagina_pedidos = 0;
+        fetch("/api/pedidos", { method: "DELETE", cache: "no-store" })
+          .then(resposta)
+          .then(function (data) {
+            ultima_atualizacao = 0;
+            mensagem.textContent = data.deleted + " pedido(s) excluído(s). Todas as contagens foram resetadas.";
+            document.getElementById("pagina-info").textContent = "Página 1/1";
+            document.getElementById("pedidos-inicio").disabled = true;
+            document.getElementById("pedidos-anterior").disabled = true;
+            document.getElementById("pedidos-proxima").disabled = true;
+            lista.innerHTML = '<tr><td class="vazio" colspan="3">Nenhum pedido encontrado.</td></tr>';
+            carregar();
+          })
+          .catch(function (error) { mensagem.textContent = error.message; })
+          .finally(function () { limpar_tudo.disabled = false; });
       };
+      document.addEventListener("visibilitychange", function () { if (!document.hidden && !painel.hidden) carregar(true); });
+      fetch("/api/admin/session", { cache: "no-store" }).then(resposta).then(function (data) { if (data.authenticated) abrir_painel(); }).catch(function (error) { document.getElementById("login-mensagem").textContent = error.message; });
     }());
   </script>
 </body>
