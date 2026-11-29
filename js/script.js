@@ -274,6 +274,7 @@
     var seguir = document.getElementById("wizard-seguir");
     var cta = document.getElementById("wizard-cta");
     var botao_finalizar = document.getElementById("wizard-finalizar");
+    var formulario_comentario = document.getElementById("comentario-final-form");
     var total = etapas.length;
     if (!total || !voltar || !seguir) return;
 
@@ -790,7 +791,53 @@
 
     if (botao_finalizar) {
       botao_finalizar.addEventListener("click", function () {
-        window.location.assign("/");
+        botao_finalizar.hidden = true;
+        if (formulario_comentario) {
+          formulario_comentario.hidden = false;
+          formulario_comentario.querySelector("textarea").focus();
+        }
+      });
+    }
+
+    if (formulario_comentario) {
+      formulario_comentario.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        var campo = document.getElementById("comentario-final-texto");
+        var comentario = campo ? campo.value.trim() : "";
+        var lista = document.getElementById("feed-recebidos");
+        if (!comentario || !perfil_valido() || !lista) return;
+
+        var item = document.createElement("li");
+        item.className = "feed__item feed__item--local";
+        var avatar = document.createElement("span");
+        avatar.className = "feed__avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = perfil.name.charAt(0).toUpperCase();
+
+        var corpo = document.createElement("div");
+        corpo.className = "feed__corpo";
+        var meta = document.createElement("p");
+        meta.className = "feed__meta";
+        var nome = document.createElement("strong");
+        nome.textContent = perfil.name;
+        var rotulo = document.createElement("span");
+        rotulo.className = "feed__local-rotulo";
+        rotulo.textContent = "Seu comentário · só nesta visita";
+        meta.appendChild(nome);
+        meta.appendChild(rotulo);
+
+        var texto = document.createElement("p");
+        texto.className = "feed__texto";
+        texto.textContent = comentario;
+        corpo.appendChild(meta);
+        corpo.appendChild(texto);
+        item.appendChild(avatar);
+        item.appendChild(corpo);
+        lista.insertBefore(item, lista.firstChild);
+        formulario_comentario.reset();
+        formulario_comentario.hidden = true;
+        var secao_comentarios = lista.closest("section");
+        if (secao_comentarios) secao_comentarios.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
@@ -1192,7 +1239,12 @@
       var novo = feed_montar(proximo_nome(), proximo_texto(), 1 + Math.floor(Math.random() * 25));
       novo.classList.add("feed__item--novo");
       lista.insertBefore(novo, lista.firstChild);
-      while (lista.children.length > TOTAL) lista.removeChild(lista.lastElementChild);
+      while (lista.children.length > TOTAL) {
+        var remover = lista.lastElementChild;
+        if (remover && remover.classList.contains("feed__item--local")) remover = remover.previousElementSibling;
+        if (!remover) break;
+        lista.removeChild(remover);
+      }
     }
 
     setInterval(function () {

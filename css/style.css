@@ -458,6 +458,20 @@ p { text-wrap: pretty; }
 
 .feed__item--novo { animation: feed-entrando 0.45s ease-out both; }
 
+.feed__item--local {
+  border-color: color-mix(in oklab, var(--gold) 58%, var(--border));
+  background: color-mix(in oklab, var(--gold-veu) 40%, var(--surface-2));
+}
+
+.feed__local-rotulo {
+  overflow: hidden;
+  color: var(--gold-claro);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .feed__avatar {
   position: relative;
   display: grid;
@@ -1436,6 +1450,47 @@ p { text-wrap: pretty; }
   box-shadow: 0 0 0 3px var(--gold-veu);
 }
 .campo__ajuda { font-size: 0.78rem; color: var(--muted-foreground); }
+
+.comentario-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+  padding: 0.85rem;
+  border: 1px solid var(--card-border);
+  border-radius: calc(var(--radius) - 6px);
+  background: var(--surface-2);
+}
+
+.comentario-form[hidden] { display: none; }
+
+.comentario-form label {
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.comentario-form textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border-forte);
+  border-radius: calc(var(--radius) - 6px);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.comentario-form textarea:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-veu);
+}
+
+.comentario-form small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
 
 .campo--busca { gap: 0.45rem; }
 
