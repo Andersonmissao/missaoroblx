@@ -825,9 +825,11 @@
         comentario_final_enviado = true;
         formulario_comentario.reset();
         formulario_comentario.hidden = true;
+        var campo_nick = document.getElementById("nick");
+        if (campo_nick) campo_nick.value = "";
+        limpar_perfil();
         ir_para_etapa(PASSO_PERFIL);
         var etapa_nick = wizard.querySelector('.etapa[data-passo="1"]');
-        var campo_nick = document.getElementById("nick");
         if (etapa_nick) etapa_nick.scrollIntoView({ behavior: "smooth", block: "start" });
         if (campo_nick) campo_nick.focus({ preventScroll: true });
       });
