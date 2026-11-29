@@ -334,6 +334,21 @@
     var card_concluido = { 1: false, 2: false, 3: false };
     var confirmacao_final_disparada = false;
 
+    function ajustar_fonte_narracao(elemento) {
+      if (!elemento || elemento.closest("[hidden]")) return;
+      elemento.style.fontSize = "";
+      var tamanho = parseFloat(window.getComputedStyle(elemento).fontSize);
+      var minimo = 9;
+      while (elemento.scrollHeight > elemento.clientHeight + 1 && tamanho > minimo) {
+        tamanho = Math.max(minimo, tamanho - 0.5);
+        elemento.style.fontSize = tamanho + "px";
+      }
+    }
+
+    window.addEventListener("resize", function () {
+      for (var i = 1; i <= 3; i++) ajustar_fonte_narracao(texto_narracao[i]);
+    });
+
     function destacar_card_narrado(carta) {
       for (var i = 1; i <= 3; i++) {
         var card = document.getElementById("tiktok-passo-" + i);
@@ -349,6 +364,7 @@
       var texto = falas[indice];
       textos_por_card[carta] = texto;
       if (texto_narracao[carta]) texto_narracao[carta].textContent = texto;
+      ajustar_fonte_narracao(texto_narracao[carta]);
       if (status_narracao[carta]) status_narracao[carta].textContent = "A voz está explicando...";
       for (var i = 0; i < segmentos_narracao[carta].length; i++) {
         segmentos_narracao[carta][i].classList.toggle("is-concluida", i < indice);

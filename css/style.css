@@ -811,7 +811,7 @@ p { text-wrap: pretty; }
 
 .link-passos li.passo-narrado {
   grid-template-columns: 3.6rem minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
+  grid-template-rows: 3.6rem 1.7rem 0.18rem;
   align-items: center;
   gap: 0.2rem 0.55rem;
   min-height: 0;
@@ -831,7 +831,6 @@ p { text-wrap: pretty; }
   position: relative;
   z-index: 1;
   opacity: 1;
-  filter: none;
   transform: scale(1.006);
   border-color: color-mix(in oklab, var(--gold) 82%, var(--card-border));
   box-shadow: 0 0.55rem 1.8rem -1rem var(--gold);
@@ -896,13 +895,15 @@ p { text-wrap: pretty; }
 .passo-narrado__texto {
   grid-column: 1 / -1;
   grid-row: 2;
+  height: 1.7rem;
   min-height: 0;
+  overflow: hidden;
   margin: 0;
   color: #D0D0D0 !important;
   font-family: var(--font-sans);
-  font-size: 0.86rem !important;
+  font-size: 0.86rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.15;
 }
 
 .passo-narrado__progresso {
@@ -984,7 +985,8 @@ p { text-wrap: pretty; }
   .passo-narrado .voz-controles { gap: 0.2rem; }
   .passo-narrado .voz-controle { width: 1.95rem; height: 1.95rem; }
   .passo-narrado .voz-controle svg { width: 0.9rem; height: 0.9rem; }
-  .passo-narrado__texto { font-size: 0.8rem !important; }
+  .link-passos li.passo-narrado { grid-template-rows: 3.15rem 1.7rem 0.18rem; }
+  .passo-narrado__texto { font-size: 0.8rem; }
 }
 
 .requisitos { display: grid; gap: 1.2rem; }
