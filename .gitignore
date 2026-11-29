@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+coverage/
+dist/
+build/
+database/*.db
+database/*.db-*
+database/comprovantes/
+.vercel/
+cookies.txt
+.DS_Store
+Thumbs.db
+saveweb2zip-com-missaorobux-com-br/

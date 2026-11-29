@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node tools/migrate-vercel.js",
+    "check": "node --check server.js && node --check api/index.js && node --check js/script.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.8.0",
+    "@vercel/postgres": "^0.10.0",
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.5.0"
+  }
+}

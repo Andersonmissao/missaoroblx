@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Pedidos</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101218; color: #f6f7fb; }
+    * { box-sizing: border-box; } body { margin: 0; background: #101218; } main { width: min(1180px, calc(100% - 32px)); margin: 40px auto; }
+    h1 { margin: 0 0 8px; font-size: 28px; } p { color: #aeb5c4; } section { background: #191d27; border: 1px solid #2c3342; border-radius: 10px; padding: 20px; margin-top: 24px; }
+    .login { max-width: 440px; margin: 80px auto; } label { display: grid; gap: 7px; color: #cbd2df; font-size: 13px; margin-top: 14px; } input, select, button { width: 100%; font: inherit; border-radius: 6px; border: 1px solid #3a4354; padding: 10px 12px; background: #10141c; color: #fff; } button { cursor: pointer; background: #e4b84c; color: #17130a; border-color: #e4b84c; font-weight: 700; margin-top: 16px; } button.secundario { width: auto; background: transparent; color: #f6f7fb; border-color: #59657b; margin: 0; }
+    .topo, .filtros { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .filtros { margin: 20px 0 10px; } .filtros label { min-width: 190px; flex: 1; margin: 0; } .mensagem { min-height: 20px; color: #e4b84c; }
+    .rolagem { overflow-x: auto; } table { width: 100%; border-collapse: collapse; min-width: 820px; } th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #2c3342; vertical-align: top; } th { color: #aeb5c4; font-size: 12px; text-transform: uppercase; white-space: nowrap; } td small { color: #aeb5c4; display: block; margin-top: 3px; } a { color: #e4b84c; white-space: nowrap; } .vazio { color: #aeb5c4; text-align: center; padding: 28px; }
+    button.perigo { width: auto; margin: 0; border-color: #a94747; background: #7b2929; color: #fff; } button.perigo:hover { background: #963535; } button:disabled { cursor: wait; opacity: 0.65; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="login" class="login"><h1>Pedidos</h1><p>Acesso administrativo</p><form id="login-form"><label>Usuário<input name="usuario" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label><p id="login-mensagem" class="mensagem"></p><button type="submit">Entrar</button></form></section>
+    <div id="painel" hidden><div class="topo"><div><h1>Pedidos</h1><p>Pedidos registrados no SQLite local.</p></div><button id="sair" class="secundario" type="button">Sair</button></div><section><div class="filtros"><label>Pesquisar por nick<input id="filtro-nick" type="search" placeholder="Ex.: Builderman"></label><label>Status<select id="filtro-status"><option value="">Todos</option><option>Pendente</option><option>Concluído</option></select></label><label>Ordenação<select id="filtro-ordem"><option value="desc">Mais recentes primeiro</option><option value="asc">Mais antigos primeiro</option></select></label><button id="atualizar" class="secundario" type="button">Atualizar</button></div><p id="mensagem" class="mensagem"></p><div class="rolagem"><table><thead><tr><th>ID</th><th>Nick Roblox</th><th>Data/Hora</th><th>Comprovante</th><th>Status</th></tr></thead><tbody id="lista"></tbody></table></div></section></div>
+  </main>
+  <script>
+    (function () {
+      var login = document.getElementById("login"), painel = document.getElementById("painel"), lista = document.getElementById("lista"), mensagem = document.getElementById("mensagem"), atualizando = false, intervalo_atualizacao = null;
+      var limpar_tudo = document.createElement("button"); limpar_tudo.id = "limpar-tudo"; limpar_tudo.className = "perigo"; limpar_tudo.type = "button"; limpar_tudo.textContent = "Excluir tudo"; painel.querySelector(".topo").appendChild(limpar_tudo);
+      function resposta(res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok) throw new Error(data.error || "Não foi possível acessar os pedidos."); return data; }); }
+      function carregar() {
+        if (atualizando) return;
+        atualizando = true;
+        mensagem.textContent = "Carregando...";
+        var params = new URLSearchParams();
+        var nick = document.getElementById("filtro-nick").value.trim();
+        var filtro = document.getElementById("filtro-status").value;
+        params.set("order", document.getElementById("filtro-ordem").value);
+        if (nick) params.set("nick", nick);
+        if (filtro) params.set("status", filtro);
+        fetch("/api/pedidos?" + params.toString(), { cache: "no-store" }).then(resposta).then(function (data) {
+          lista.textContent = "";
+          mensagem.textContent = data.pedidos.length + " pedido(s)";
+          if (!data.pedidos.length) {
+            lista.innerHTML = '<tr><td class="vazio" colspan="5">Nenhum pedido encontrado.</td></tr>';
+            return;
+          }
+          data.pedidos.forEach(function (pedido) {
+            var tr = document.createElement("tr");
+            tr.innerHTML = '<td></td><td><strong></strong><small></small></td><td></td><td></td><td></td>';
+            tr.children[0].textContent = pedido.id;
+            tr.children[1].firstChild.textContent = "@" + pedido.nick_roblox;
+            tr.children[1].lastChild.textContent = pedido.status === "Concluído" ? "Concluído" : pedido.missao_iniciada ? "Iniciado" : "Aguardando início";
+            tr.children[2].textContent = new Date(pedido.data_criacao).toLocaleString("pt-BR");
+            tr.children[3].innerHTML = pedido.comprovante_url ? '<a target="_blank" rel="noopener noreferrer" href="' + pedido.comprovante_url + '">Abrir</a>' : "Não enviado";
+            tr.children[4].textContent = pedido.status === "Concluído" ? "Concluído" : "Pendente";
+            lista.appendChild(tr);
+          });
+        }).catch(function (error) {
+          mensagem.textContent = error.message;
+        }).finally(function () {
+          atualizando = false;
+        });
+      }
+      function iniciar_atualizacao_automatica() { if (intervalo_atualizacao) return; intervalo_atualizacao = setInterval(carregar, 60000); }
+      document.getElementById("login-form").onsubmit = function (event) { event.preventDefault(); var dados = Object.fromEntries(new FormData(event.target).entries()); document.getElementById("login-mensagem").textContent = "Entrando..."; fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) }).then(resposta).then(function () { login.hidden = true; painel.hidden = false; carregar(); iniciar_atualizacao_automatica(); }).catch(function (error) { document.getElementById("login-mensagem").textContent = error.message; }); };
+      document.getElementById("sair").onclick = function () { if (intervalo_atualizacao) { clearInterval(intervalo_atualizacao); intervalo_atualizacao = null; } fetch("/api/admin/logout").finally(function () { painel.hidden = true; login.hidden = false; document.getElementById("login-form").reset(); }); };
+      document.getElementById("atualizar").onclick = carregar; document.getElementById("filtro-status").onchange = carregar; document.getElementById("filtro-ordem").onchange = carregar; document.getElementById("filtro-nick").onkeydown = function (event) { if (event.key === "Enter") carregar(); };
+      limpar_tudo.onclick = function () {
+        if (!window.confirm("Excluir todos os pedidos e comprovantes? Esta ação não pode ser desfeita.")) return;
+        limpar_tudo.disabled = true; mensagem.textContent = "Excluindo pedidos e comprovantes...";
+        fetch("/api/pedidos", { method: "DELETE" }).then(resposta).then(function (data) { mensagem.textContent = data.deleted + " pedido(s) excluído(s)."; carregar(); }).catch(function (error) { mensagem.textContent = error.message; }).finally(function () { limpar_tudo.disabled = false; });
+      };
+    }());
+  </script>
+</body>
+</html>
