@@ -812,7 +812,7 @@
         meta.className = "feed__meta";
         var nome = document.createElement("strong");
         nome.textContent = perfil.name;
-        meta.appendChild(nome);
+        meta.replaceChildren(nome);
 
         var texto = document.createElement("p");
         texto.className = "feed__texto";
