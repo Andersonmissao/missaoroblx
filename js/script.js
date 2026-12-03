@@ -27,6 +27,22 @@
   var narrar_confirmacao_final = function () {};
 
   var audio_narracao_atual = null;
+  var audios_narracao = {};
+
+  function preparar_audios_narracao() {
+    if (!window.Audio) return;
+    for (var carta = 1; carta <= 3; carta++) {
+      for (var indice = 0; indice < 4; indice++) {
+        var caminho = "/audio/narracao/passo-" + carta + "-" + (indice + 1) + ".mp3";
+        var audio = new Audio();
+        audio.preload = "auto";
+        audio.src = caminho;
+        audios_narracao[caminho] = audio;
+      }
+    }
+  }
+
+  preparar_audios_narracao();
 
   function atualizar_sessao_midia(estado, titulo) {
     if (!navigator.mediaSession) return;
@@ -87,8 +103,9 @@
     if (caminho_audio && window.Audio) {
       parar_audio_narracao();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
-      var audio = new Audio(caminho_audio);
+      var audio = audios_narracao[caminho_audio] || new Audio(caminho_audio);
       audio.preload = "auto";
+      audio.currentTime = 0;
       var finalizado = false;
       audio_narracao_atual = audio;
       atualizar_sessao_midia("playing", "Narração do passo " + carta);
@@ -96,6 +113,9 @@
       function fallback_para_voz_do_dispositivo() {
         if (finalizado) return;
         finalizado = true;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
         if (audio_narracao_atual === audio) audio_narracao_atual = null;
         atualizar_sessao_midia("none");
         narrar_com_sintese(texto, ao_terminar);
@@ -104,6 +124,8 @@
       audio.onended = function () {
         if (finalizado) return;
         finalizado = true;
+        audio.onended = null;
+        audio.onerror = null;
         if (audio_narracao_atual === audio) audio_narracao_atual = null;
         atualizar_sessao_midia("none");
         ao_terminar();
@@ -425,7 +447,7 @@
     }
 
     narrar_confirmacao_final = function () {
-      if (atual !== PASSO_TIKTOK || !passo_tiktok_3 || confirmacao_final_disparada) return;
+      if (atual !== PASSO_TIKTOK || !passo_tiktok_3 || tiktok_restante > 0 || confirmacao_final_disparada) return;
       confirmacao_final_disparada = true;
       if (imagem_confirmacao) imagem_confirmacao.hidden = false;
       animar_entrada_passo(imagem_confirmacao);
@@ -500,10 +522,7 @@
         mostrar_passo_tiktok_2();
         if (!narrar_depois) return;
 
-        window.setTimeout(function () {
-          if (atual !== PASSO_TIKTOK || id_transicao !== transicao_id) return;
-          narrar_etapas_passo_2(0, concluir_narracao);
-        }, 650);
+        narrar_etapas_passo_2(0, concluir_narracao);
       }, 350);
     }
 
@@ -557,11 +576,7 @@
           return;
         }
 
-        var id_sequencia = narracao_id;
-        window.setTimeout(function () {
-          if (atual !== PASSO_TIKTOK || id_sequencia !== narracao_id) return;
-          narrar_etapas_passo_1(indice + 1, ao_terminar);
-        }, 180);
+        narrar_etapas_passo_1(indice + 1, ao_terminar);
       }, 1);
     }
 
@@ -578,16 +593,13 @@
           return;
         }
 
-        var id_sequencia = narracao_id;
-        window.setTimeout(function () {
-          if (atual !== PASSO_TIKTOK || id_sequencia !== narracao_id) return;
-          narrar_etapas_passo_2(indice + 1, ao_terminar);
-        }, 180);
+        narrar_etapas_passo_2(indice + 1, ao_terminar);
       }, 2);
     }
 
     function narrar_etapas_confirmacao(indice, ao_terminar, limite) {
       limite = limite || falas_confirmacao.length;
+      if (indice >= 2 && !confirmacao_final_disparada) return;
       if (indice >= limite) {
         ao_terminar();
         return;
