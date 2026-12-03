@@ -310,7 +310,7 @@
     var falas_passo_1 = [
       "Oi! Agora vou te explicar tudo antes de você sair do site.",
       "Primeiro, instale o TikTok Lite pela Play Store e espere terminar. Pule esta etapa se você já tiver o aplicativo.",
-      "Depois, abra o TikTok Lite e crie uma conta nova.",
+      "Depois, abra o TikTok Lite e faça loguin com sua conta.",
       "Feche o aplicativo e volte aqui para a próxima etapa."
     ];
     var falas_passo_2 = [
