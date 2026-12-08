@@ -543,7 +543,7 @@
             nickCell.appendChild(nickContent);
             tr.insertBefore(nickCell, tr.firstChild);
             tr.children[1].textContent = new Date(pedido.data_criacao).toLocaleString("pt-BR");
-            tr.children[2].textContent = pedido.missao_iniciada ? "Iniciado" : "Pendente";
+            tr.children[2].textContent = pedido.missao_iniciada ? "Iniciado/" + pedido.tipo_missao : "Pendente";
             lista.appendChild(tr);
           });
         }).catch(function (error) {

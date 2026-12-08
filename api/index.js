@@ -30,7 +30,9 @@ function publicPedido(row) {
   return { id: row.id, nick_roblox: row.nick_roblox, quantidade_robux: row.quantidade_robux, informacoes: row.informacoes, status: row.status, missao_iniciada: Boolean(row.tiktok_inicio), data_criacao: row.data_criacao, data_atualizacao: row.data_atualizacao };
 }
 function adminPedido(row) {
-  return { id: row.id, nick_roblox: row.nick_roblox, missao_iniciada: Boolean(row.tiktok_inicio), data_criacao: row.data_criacao, repeticoes: row.repeticoes };
+  var info = String(row.informacoes || "");
+  var tipoMissao = /temu|\(iOS\)/i.test(info) ? "Temu" : "TikTok";
+  return { id: row.id, nick_roblox: row.nick_roblox, missao_iniciada: Boolean(row.tiktok_inicio), tipo_missao: tipoMissao, data_criacao: row.data_criacao, repeticoes: row.repeticoes };
 }
 function parseCookies(req) {
   var result = {};
@@ -190,7 +192,7 @@ async function adminDashboard(req, res) {
     await dashboardSchemaPromise;
     var pageSize = 50;
     var results = await Promise.all([
-      sql.query("SELECT id, nick_roblox, tiktok_inicio, data_criacao, repeticoes FROM (SELECT id, nick_roblox, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY data_criacao DESC, id DESC) AS ordem_nick FROM pedidos) agrupados WHERE ordem_nick = 1 ORDER BY data_criacao DESC, id DESC LIMIT $1 OFFSET $2", [pageSize + 1, page * pageSize]),
+      sql.query("SELECT id, nick_roblox, informacoes, tiktok_inicio, data_criacao, repeticoes FROM (SELECT id, nick_roblox, informacoes, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY data_criacao DESC, id DESC) AS ordem_nick FROM pedidos) agrupados WHERE ordem_nick = 1 ORDER BY data_criacao DESC, id DESC LIMIT $1 OFFSET $2", [pageSize + 1, page * pageSize]),
       sql.query("SELECT COUNT(DISTINCT LOWER(nick_roblox)) AS total FROM pedidos"),
       sql.query("SELECT ativa, quantidade_robux, quantidade_usuarios, quantidade_usuarios_total FROM promocao WHERE id = 1"),
       sql.query("SELECT tiktok_url, tiktok_url_ios FROM configuracao_site WHERE id = 1")

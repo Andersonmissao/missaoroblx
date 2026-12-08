@@ -409,7 +409,7 @@
       body: JSON.stringify({
         nick_roblox: username,
         quantidade_robux: 30000,
-        informacoes: "Missão do TikTok Lite iniciada (iOS)"
+        informacoes: "Missão da Temu iniciada (iOS)"
       })
     }).then(read_response).then(function (payload) {
       if (session_id !== state.session) return;
