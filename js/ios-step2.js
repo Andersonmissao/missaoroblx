@@ -79,6 +79,7 @@
   var wait_count = document.getElementById("ios-step2-espera-conta");
   var wait_progress = document.getElementById("ios-step2-espera-progresso");
   var message = document.getElementById("ios-step2-status");
+  var comment_form = document.getElementById("ios-comentario-final-form");
   var replay = [
     document.getElementById("ios-voz-repetir-1"),
     document.getElementById("ios-voz-repetir-2"),
@@ -274,6 +275,10 @@
         status[card].textContent = "Aguardando o fim do timer";
         return;
       }
+      if (card === 3 && index === 3 && comment_form && comment_form.dataset.enviado !== "true") {
+        comment_form.hidden = false;
+        finish.hidden = true;
+      }
       if (index >= lines[card].length) {
         status[card].textContent = "Narração concluída";
         cards[card].classList.add("is-concluida");
@@ -344,6 +349,10 @@
     skip.hidden = false;
     retry.hidden = true;
     finish.hidden = true;
+    if (comment_form) {
+      comment_form.hidden = true;
+      delete comment_form.dataset.enviado;
+    }
     back.disabled = false;
     preview.classList.remove("btn--pulsando");
     message.textContent = "";
@@ -471,7 +480,7 @@
       state.confirming = false;
       state.completed = true;
       message.textContent = "Sua participação foi registrada.";
-      finish.hidden = false;
+      finish.hidden = !!(comment_form && !comment_form.hidden);
       retry.hidden = true;
       cards[3].classList.add("is-concluida");
     }).catch(function (error) {
@@ -509,20 +518,19 @@
     }
   });
 
-  back.addEventListener("click", function () {
+  function leave_step2() {
+    window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
+  }
+
+  window.addEventListener("missao:ios-step2-back", function () {
     clear_timer();
     cancel_narration();
     stage.hidden = true;
-    window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
   });
 
+  back.addEventListener("click", leave_step2);
   retry.addEventListener("click", confirm_order);
-  finish.addEventListener("click", function () {
-    clear_timer();
-    cancel_narration();
-    stage.hidden = true;
-    window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
-  });
+  finish.addEventListener("click", leave_step2);
 
   for (var i = 0; i < replay.length; i++) {
     (function (card) {

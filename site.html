@@ -25,8 +25,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/style.css?v=color-19">
-<script src="js/script.js?v=ios-links-1" defer></script>
-<script src="js/ios-step2.js?v=ios-temu-narration-4" defer></script>
+<script src="js/script.js?v=ios-comments-1" defer></script>
+<script src="js/ios-step2.js?v=ios-comments-1" defer></script>
 </head>
 
 <body>
@@ -285,6 +285,12 @@
             </div>
 
             <p class="ios-step2__status" id="ios-step2-status" role="status" aria-live="polite"></p>
+            <form class="comentario-form" id="ios-comentario-final-form" hidden>
+              <label for="ios-comentario-final-texto">Deixe um pequeno comentário</label>
+              <textarea id="ios-comentario-final-texto" maxlength="180" rows="3" required placeholder="Escreva seu comentário..."></textarea>
+              <small>Ele aparecerá somente para você nesta visita e não será enviado nem armazenado.</small>
+              <button class="btn-nav btn-nav--forte" type="submit">Finalizar</button>
+            </form>
             <div class="ios-step2__nav">
               <button class="btn-nav" id="ios-step2-voltar" type="button">Voltar</button>
               <button class="btn-nav btn-nav--forte" id="ios-step2-tentar" type="button" hidden>Tentar novamente</button>

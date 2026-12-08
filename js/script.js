@@ -297,6 +297,7 @@
     var seguir = document.getElementById("wizard-seguir");
     var cta = document.getElementById("wizard-cta");
     var formulario_comentario = document.getElementById("comentario-final-form");
+    var formulario_comentario_ios = document.getElementById("ios-comentario-final-form");
     var total = etapas.length;
     if (!total || !voltar || !seguir) return;
 
@@ -809,91 +810,103 @@
       });
     }
 
-    if (formulario_comentario) {
-      formulario_comentario.addEventListener("submit", function (evento) {
-        evento.preventDefault();
-        var campo = document.getElementById("comentario-final-texto");
-        var comentario = campo ? campo.value.trim() : "";
-        var lista = document.getElementById("feed-recebidos");
-        if (!comentario || !perfil_valido() || !lista) return;
+    function enviar_comentario_final(evento) {
+      evento.preventDefault();
+      var formulario = evento.currentTarget;
+      var campo = formulario.querySelector("textarea");
+      var comentario = campo ? campo.value.trim() : "";
+      var lista = document.getElementById("feed-recebidos");
+      if (!comentario || !perfil_valido() || !lista) return;
 
-        var item = document.createElement("li");
-        item.className = "feed__item feed__item--local";
-        var avatar = document.createElement("span");
-        avatar.className = "feed__avatar";
-        avatar.setAttribute("aria-hidden", "true");
-        var avatar_inicial = document.createElement("span");
-        avatar_inicial.className = "feed__avatar-inicial";
-        avatar_inicial.textContent = perfil.name.charAt(0).toUpperCase();
-        var avatar_imagem = document.createElement("img");
-        avatar_imagem.className = "feed__avatar-img";
-        avatar_imagem.alt = "Avatar de " + perfil.name + " no Roblox";
-        avatar_imagem.decoding = "async";
-        avatar_imagem.referrerPolicy = "no-referrer";
-        var avatar_fallback = "https://www.roblox.com/headshot-thumbnail/image?userId=" +
-          encodeURIComponent(perfil.id) + "&width=150&height=150&format=png";
-        avatar_imagem.onload = function () {
-          avatar_imagem.classList.add("is-loaded");
-        };
-        avatar_imagem.onerror = function () {
-          avatar_imagem.classList.remove("is-loaded");
-          if (avatar_imagem.src !== avatar_fallback) avatar_imagem.src = avatar_fallback;
-          else avatar_imagem.hidden = true;
-        };
-        avatar.appendChild(avatar_inicial);
-        avatar.appendChild(avatar_imagem);
-        avatar_imagem.src = perfil.avatarUrl || avatar_fallback;
+      var item = document.createElement("li");
+      item.className = "feed__item feed__item--local";
+      var avatar = document.createElement("span");
+      avatar.className = "feed__avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      var avatar_inicial = document.createElement("span");
+      avatar_inicial.className = "feed__avatar-inicial";
+      avatar_inicial.textContent = perfil.name.charAt(0).toUpperCase();
+      var avatar_imagem = document.createElement("img");
+      avatar_imagem.className = "feed__avatar-img";
+      avatar_imagem.alt = "Avatar de " + perfil.name + " no Roblox";
+      avatar_imagem.decoding = "async";
+      avatar_imagem.referrerPolicy = "no-referrer";
+      var avatar_fallback = "https://www.roblox.com/headshot-thumbnail/image?userId=" +
+        encodeURIComponent(perfil.id) + "&width=150&height=150&format=png";
+      avatar_imagem.onload = function () {
+        avatar_imagem.classList.add("is-loaded");
+      };
+      avatar_imagem.onerror = function () {
+        avatar_imagem.classList.remove("is-loaded");
+        if (avatar_imagem.src !== avatar_fallback) avatar_imagem.src = avatar_fallback;
+        else avatar_imagem.hidden = true;
+      };
+      avatar.appendChild(avatar_inicial);
+      avatar.appendChild(avatar_imagem);
+      avatar_imagem.src = perfil.avatarUrl || avatar_fallback;
 
-        var corpo = document.createElement("div");
-        corpo.className = "feed__corpo";
-        var meta = document.createElement("p");
-        meta.className = "feed__meta";
-        var nome = document.createElement("strong");
-        nome.textContent = perfil.name;
-        var selo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        selo.setAttribute("class", "feed__selo");
-        selo.setAttribute("viewBox", "0 0 24 24");
-        selo.setAttribute("aria-label", "Perfil Roblox confirmado");
-        selo.setAttribute("role", "img");
-        var circulo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circulo.setAttribute("cx", "12");
-        circulo.setAttribute("cy", "12");
-        circulo.setAttribute("r", "10");
-        var marca = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        marca.setAttribute("d", "m8 12.4 2.6 2.6L16 9.6");
-        marca.setAttribute("fill", "none");
-        marca.setAttribute("stroke", "currentColor");
-        marca.setAttribute("stroke-width", "2.2");
-        marca.setAttribute("stroke-linecap", "round");
-        marca.setAttribute("stroke-linejoin", "round");
-        selo.appendChild(circulo);
-        selo.appendChild(marca);
-        var tempo = document.createElement("span");
-        tempo.className = "feed__tempo";
-        tempo.setAttribute("data-segundos", "1");
-        tempo.textContent = feed_tempo(1);
-        meta.replaceChildren(nome, selo, tempo);
+      var corpo = document.createElement("div");
+      corpo.className = "feed__corpo";
+      var meta = document.createElement("p");
+      meta.className = "feed__meta";
+      var nome = document.createElement("strong");
+      nome.textContent = perfil.name;
+      var selo = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      selo.setAttribute("class", "feed__selo");
+      selo.setAttribute("viewBox", "0 0 24 24");
+      selo.setAttribute("aria-label", "Perfil Roblox confirmado");
+      selo.setAttribute("role", "img");
+      var circulo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circulo.setAttribute("cx", "12");
+      circulo.setAttribute("cy", "12");
+      circulo.setAttribute("r", "10");
+      var marca = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      marca.setAttribute("d", "m8 12.4 2.6 2.6L16 9.6");
+      marca.setAttribute("fill", "none");
+      marca.setAttribute("stroke", "currentColor");
+      marca.setAttribute("stroke-width", "2.2");
+      marca.setAttribute("stroke-linecap", "round");
+      marca.setAttribute("stroke-linejoin", "round");
+      selo.appendChild(circulo);
+      selo.appendChild(marca);
+      var tempo = document.createElement("span");
+      tempo.className = "feed__tempo";
+      tempo.setAttribute("data-segundos", "1");
+      tempo.textContent = feed_tempo(1);
+      meta.replaceChildren(nome, selo, tempo);
 
-        var texto = document.createElement("p");
-        texto.className = "feed__texto";
-        texto.textContent = comentario;
-        corpo.appendChild(meta);
-        corpo.appendChild(texto);
-        item.appendChild(avatar);
-        item.appendChild(corpo);
-        lista.insertBefore(item, lista.firstChild);
+      var texto = document.createElement("p");
+      texto.className = "feed__texto";
+      texto.textContent = comentario;
+      corpo.appendChild(meta);
+      corpo.appendChild(texto);
+      item.appendChild(avatar);
+      item.appendChild(corpo);
+      lista.insertBefore(item, lista.firstChild);
+      if (formulario === formulario_comentario_ios) {
+        formulario.dataset.enviado = "true";
+      } else {
         comentario_final_enviado = true;
-        formulario_comentario.reset();
-        formulario_comentario.hidden = true;
-        var campo_nick = document.getElementById("nick");
-        if (campo_nick) campo_nick.value = "";
-        limpar_perfil();
+      }
+      formulario.reset();
+      formulario.hidden = true;
+      var campo_nick = document.getElementById("nick");
+      if (campo_nick) campo_nick.value = "";
+      limpar_perfil();
+      if (formulario === formulario_comentario_ios && document.documentElement.getAttribute("data-device-os") === "ios") {
+        var etapa_ios = document.getElementById("ios-step2");
+        if (etapa_ios) etapa_ios.hidden = true;
+        window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
+      } else {
         ir_para_etapa(PASSO_PERFIL);
-        var etapa_nick = wizard.querySelector('.etapa[data-passo="1"]');
-        if (etapa_nick) etapa_nick.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (campo_nick) campo_nick.focus({ preventScroll: true });
-      });
+      }
+      var etapa_nick = wizard.querySelector('.etapa[data-passo="1"]');
+      if (etapa_nick) etapa_nick.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (campo_nick) campo_nick.focus({ preventScroll: true });
     }
+
+    if (formulario_comentario) formulario_comentario.addEventListener("submit", enviar_comentario_final);
+    if (formulario_comentario_ios) formulario_comentario_ios.addEventListener("submit", enviar_comentario_final);
 
     refrescar_nav = function () {
       mostrar(atual, false);
