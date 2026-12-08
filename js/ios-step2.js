@@ -267,10 +267,10 @@
 
     function play_line(index) {
       if (session_id !== state.session || narration_id !== state.narration) return;
-      if (card === 3 && index === 1 && !state.timer_finished) {
+      if (card === 3 && index === 2 && !state.timer_finished) {
         state.card3_waiting = true;
-        progress[card][0].classList.add("is-concluida");
-        progress[card][0].classList.remove("is-falando");
+        progress[card][index - 1].classList.add("is-concluida");
+        progress[card][index - 1].classList.remove("is-falando");
         status[card].textContent = "Aguardando o fim do timer";
         return;
       }
@@ -449,7 +449,7 @@
     if (!state.order_id || state.confirming || state.completed) return;
     state.confirming = true;
     wait.hidden = true;
-    if (state.card3_waiting) play_card(3, null, 1);
+    if (state.card3_waiting) play_card(3, null, 2);
     message.textContent = "Verificando sua participação...";
     retry.hidden = true;
 
