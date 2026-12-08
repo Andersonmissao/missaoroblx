@@ -347,8 +347,8 @@
         </section>
         <section class="panel link-tiktok" aria-labelledby="link-tiktok-ios-titulo">
           <div>
-            <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">IPHONE ou 3X</span></h2>
-            <p class="panel-description">Use um link HTTPS. O site de destino pode bloquear a prévia.</p>
+            <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">Temu</span></h2>
+            <p class="panel-description">Atualize o destino do botão da missão.</p>
           </div>
           <label for="url-tiktok-ios">Link da missão
             <input id="url-tiktok-ios" type="url" inputmode="url" maxlength="2048" placeholder="https://..." required>
@@ -356,7 +356,7 @@
           <p id="status-link-tiktok-ios" class="status-promocao" aria-live="polite"></p>
           <div class="previa-link">
             <div class="previa-link__janela">
-              <iframe id="previa-link-tiktok-ios" title="Prévia visual do link da missão no iPhone" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
+              <iframe id="previa-link-tiktok-ios" title="Prévia visual do link da missão Temu" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
               <div class="previa-link__placeholder" id="previa-link-placeholder-ios">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"></rect><path d="M9 5h6M11 18h2"></path></svg>
                 <span>Digite um link HTTPS para ver a prévia.</span>
@@ -443,7 +443,7 @@
           frame.hidden = false;
           placeholder.hidden = true;
           frame.src = url_previa;
-          previewStatus.textContent = url_previa === url.href ? "Prévia somente para visualização; o conteúdo não é clicável." : "Prévia ilustrativa da Temu; o link salvo permanece como destino da missão.";
+          previewStatus.textContent = "Prévia somente para visualização; o conteúdo não é clicável.";
         }, 350);
       }
       function aplicar_link_tiktok(url, plataforma) {
