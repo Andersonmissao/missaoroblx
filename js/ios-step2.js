@@ -97,9 +97,12 @@
       return;
     }
 
+    var hostname = url.hostname.toLowerCase();
+    var dominio_temu = hostname === "temu.com" || hostname.endsWith(".temu.com") || hostname === "temu.to" || hostname.endsWith(".temu.to");
+    var preview_url = dominio_temu ? "/images/temu-ios-preview.html?v=ios-preview-invite-2" : mission_url;
     placeholder.hidden = true;
     frame.hidden = false;
-    if (frame.getAttribute("src") !== mission_url) frame.src = mission_url;
+    if (frame.getAttribute("src") !== preview_url) frame.src = preview_url;
   }
 
   function cancel_narration() {

@@ -432,7 +432,7 @@
         }
         if (frame.dataset.url === url.href && !frame.hidden) return;
         var dominio_temu = url.hostname === "temu.com" || url.hostname.endsWith(".temu.com") || url.hostname === "temu.to" || url.hostname.endsWith(".temu.to");
-        var url_previa = plataforma === "ios" && dominio_temu ? "/images/temu-ios-preview.html" : url.href;
+        var url_previa = plataforma === "ios" && dominio_temu ? "/images/temu-ios-preview.html?v=ios-preview-invite-2" : url.href;
         frame.hidden = true;
         placeholder.hidden = false;
         frame.removeAttribute("src");
