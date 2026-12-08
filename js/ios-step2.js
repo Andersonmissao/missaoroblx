@@ -20,9 +20,9 @@
     ],
     2: [
       "Agora é a hora da missão.",
-      "Toque no botão vermelho Entrar, onde o indicador está apontando.",
-      "Na tela seguinte, toque em Entre agora para abrir o aplicativo.",
-      "Aguarde no TikTok Lite até aparecer a confirmação da atividade."
+      "Toque no botão \"Baixe e Ganhe\", onde o dedinho está apontando.",
+      "Lá dentro, toque novamente no mesmo botão e espere o aplicativo abrir sozinho.",
+      "Quando o aplicativo carregar, não mexa, aguarde aparecer a mensagem \"Você aceitou meu convite\"."
     ],
     3: [
       "Você abriu o link da missão.",
@@ -37,6 +37,12 @@
       "/audio/narracao/ios-passo-1-2.mp3",
       "/audio/narracao/ios-passo-1-3.mp3",
       "/audio/narracao/ios-passo-1-4.mp3"
+    ],
+    2: [
+      "/audio/narracao/ios-passo-2-1.mp3",
+      "/audio/narracao/ios-passo-2-2.mp3",
+      "/audio/narracao/ios-passo-2-3.mp3",
+      "/audio/narracao/ios-passo-2-4.mp3"
     ]
   };
   var progress = {
@@ -91,12 +97,14 @@
 
   function preparar_audios_narracao() {
     if (!window.Audio) return;
-    for (var i = 0; i < narration_audio[1].length; i++) {
-      var source = narration_audio[1][i];
-      var audio = new Audio();
-      audio.preload = "auto";
-      audio.src = source;
-      audios_narracao[source] = audio;
+    for (var card = 1; card <= 2; card++) {
+      for (var i = 0; i < narration_audio[card].length; i++) {
+        var source = narration_audio[card][i];
+        var audio = new Audio();
+        audio.preload = "auto";
+        audio.src = source;
+        audios_narracao[source] = audio;
+      }
     }
   }
 
