@@ -13,10 +13,10 @@
   };
   var lines = {
     1: [
-      "Oi! Vou explicar os passos antes de você sair do site.",
-      "Confira se o TikTok Lite está instalado no seu iPhone.",
-      "Se já tiver o aplicativo, você pode pular esta etapa.",
-      "Toque em pular para ver como participar da missão."
+      "Oi! Agora vou te explicar tudo antes de você sair do site.",
+      "Primeiro, instale a Temu pela Play Store e espere terminar. Pule esta etapa se você já tiver o aplicativo.",
+      "Depois, abra a Temu e faça loguin com sua conta.",
+      "Feche o aplicativo e volte aqui para a próxima etapa."
     ],
     2: [
       "Agora é a hora da missão.",
@@ -29,6 +29,14 @@
       "Aguarde enquanto confirmamos sua participação.",
       "A confirmação será exibida nesta página.",
       "Quando terminar, toque em Concluir."
+    ]
+  };
+  var narration_audio = {
+    1: [
+      "/audio/narracao/ios-passo-1-1.mp3",
+      "/audio/narracao/ios-passo-1-2.mp3",
+      "/audio/narracao/ios-passo-1-3.mp3",
+      "/audio/narracao/ios-passo-1-4.mp3"
     ]
   };
   var progress = {
@@ -77,6 +85,36 @@
   };
   var mission_url = "https://www.tiktok.com/";
   var countdown_seconds = 60;
+  var audios_narracao = {};
+  var audio_narracao_atual = null;
+  var audio_narracao_timeout = null;
+
+  function preparar_audios_narracao() {
+    if (!window.Audio) return;
+    for (var i = 0; i < narration_audio[1].length; i++) {
+      var source = narration_audio[1][i];
+      var audio = new Audio();
+      audio.preload = "auto";
+      audio.src = source;
+      audios_narracao[source] = audio;
+    }
+  }
+
+  function parar_audio_narracao() {
+    if (audio_narracao_timeout !== null) {
+      window.clearTimeout(audio_narracao_timeout);
+      audio_narracao_timeout = null;
+    }
+    if (!audio_narracao_atual) return;
+    var audio = audio_narracao_atual;
+    audio_narracao_atual = null;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio.currentTime = 0;
+  }
+
+  preparar_audios_narracao();
 
   function set_mission_url(value) {
     var url;
@@ -107,10 +145,11 @@
 
   function cancel_narration() {
     state.narration += 1;
+    parar_audio_narracao();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
-  function speak(line, done, session_id, narration_id) {
+  function speak_with_synthesis(line, done, session_id, narration_id) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
       done();
       return;
@@ -139,6 +178,56 @@
     }
   }
 
+  function speak(line, done, session_id, narration_id, audio_path) {
+    if (!audio_path || !window.Audio) {
+      speak_with_synthesis(line, done, session_id, narration_id);
+      return;
+    }
+
+    var audio = audios_narracao[audio_path] || new Audio(audio_path);
+    audio.preload = "auto";
+    audio.currentTime = 0;
+    audio_narracao_atual = audio;
+    var completed = false;
+    audio_narracao_timeout = window.setTimeout(fallback_to_synthesis, 30000);
+
+    function clear_audio() {
+      if (audio_narracao_timeout !== null) {
+        window.clearTimeout(audio_narracao_timeout);
+        audio_narracao_timeout = null;
+      }
+      audio.onended = null;
+      audio.onerror = null;
+      if (audio_narracao_atual === audio) audio_narracao_atual = null;
+    }
+
+    function fallback_to_synthesis() {
+      if (completed) return;
+      completed = true;
+      clear_audio();
+      audio.pause();
+      audio.currentTime = 0;
+      if (session_id !== state.session || narration_id !== state.narration) return;
+      speak_with_synthesis(line, done, session_id, narration_id);
+    }
+
+    audio.onended = function () {
+      if (completed) return;
+      completed = true;
+      clear_audio();
+      if (session_id !== state.session || narration_id !== state.narration) return;
+      done();
+    };
+    audio.onerror = fallback_to_synthesis;
+
+    try {
+      var playback = audio.play();
+      if (playback && typeof playback.catch === "function") playback.catch(fallback_to_synthesis);
+    } catch (error) {
+      fallback_to_synthesis();
+    }
+  }
+
   function animate(element) {
     if (!element) return;
     element.classList.remove("tiktok-passo-entra-esquerda");
@@ -154,6 +243,8 @@
   }
 
   function play_card(card, on_done) {
+    parar_audio_narracao();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     var narration_id = ++state.narration;
     var session_id = state.session;
 
@@ -175,7 +266,7 @@
       set_progress(card, index);
       speak(lines[card][index], function () {
         window.setTimeout(function () { play_line(index + 1); }, 180);
-      }, session_id, narration_id);
+      }, session_id, narration_id, narration_audio[card] && narration_audio[card][index]);
     }
 
     for (var focus_card = 1; focus_card <= 3; focus_card++)
