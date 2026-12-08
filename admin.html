@@ -106,6 +106,8 @@
       align-items: start;
       gap: 12px;
     }
+    .pedidos-panel { grid-column: span 2; }
+    .promocao { grid-column: 1 / -1; }
     .link-tiktok__plataforma { color: #ff3046; font-weight: 800; white-space: nowrap; }
     .panel, .admin-login {
       min-width: 0;
@@ -162,12 +164,11 @@
     table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
     th, td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
     th { position: sticky; z-index: 1; top: 0; background: var(--surface-2); color: var(--muted); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-    th:nth-child(1) { width: 43%; }
-    th:nth-child(2) { width: 37%; }
-    th:nth-child(3) { width: 20%; }
+    th:nth-child(1) { width: 34%; }
+    th:nth-child(2) { width: 36%; }
+    th:nth-child(3) { width: 30%; }
     td { color: var(--foreground); font-size: 0.78rem; }
-    td:nth-child(2), td:nth-child(3) { white-space: nowrap; }
-    .nick-celula { display: inline-flex; align-items: center; gap: 7px; }
+    .nick-celula { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-width: 0; flex-wrap: wrap; }
     .nick-repeticoes {
       display: inline-flex;
       align-items: center;
@@ -236,11 +237,12 @@
     }
     @media (max-width: 1000px) {
       .workspace { grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr); }
-      .promocao { grid-column: 1 / -1; }
+      .pedidos-panel { grid-column: 1 / -1; }
     }
     @media (max-width: 900px) {
       main { width: min(100% - 36px, 720px); margin: 22px auto; }
       .workspace { grid-template-columns: minmax(0, 1fr); }
+      .pedidos-panel { grid-column: auto; }
       .promocao { grid-column: auto; }
       .rolagem { max-height: min(54vh, 520px); }
     }
