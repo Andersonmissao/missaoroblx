@@ -81,8 +81,11 @@ function ensurePromotionSchema() {
 const DEFAULT_TIKTOK_URL = process.env.TIKTOK_MISSION_URL || "https://www.tiktok.com/";
 function ensureSiteConfigSchema() {
   return ensureOnce("configuracao_site", function () {
-    return sql.query("CREATE TABLE IF NOT EXISTS configuracao_site (id INTEGER PRIMARY KEY CHECK (id = 1), tiktok_url TEXT NOT NULL)")
-      .then(function () { return sql.query("INSERT INTO configuracao_site (id, tiktok_url) VALUES (1, $1) ON CONFLICT (id) DO NOTHING", [DEFAULT_TIKTOK_URL]); });
+    return sql.query("CREATE TABLE IF NOT EXISTS configuracao_site (id INTEGER PRIMARY KEY CHECK (id = 1), tiktok_url TEXT NOT NULL, tiktok_url_ios TEXT)")
+      .then(function () { return sql.query("ALTER TABLE configuracao_site ADD COLUMN IF NOT EXISTS tiktok_url_ios TEXT"); })
+      .then(function () { return sql.query("UPDATE configuracao_site SET tiktok_url_ios = tiktok_url WHERE tiktok_url_ios IS NULL"); })
+      .then(function () { return sql.query("ALTER TABLE configuracao_site ALTER COLUMN tiktok_url_ios SET NOT NULL"); })
+      .then(function () { return sql.query("INSERT INTO configuracao_site (id, tiktok_url, tiktok_url_ios) VALUES (1, $1, $2) ON CONFLICT (id) DO NOTHING", [DEFAULT_TIKTOK_URL, DEFAULT_TIKTOK_URL]); });
   });
 }
 function validHttpUrl(value) {
@@ -118,6 +121,21 @@ async function saveTikTokUrl(req, res) {
     return fail(res, 500, "Não foi possível atualizar o link do TikTok.");
   }
 }
+async function saveIosTikTokUrl(req, res) {
+  if (!requireAdmin(req, res)) return;
+  var body;
+  try { body = await readBody(req); } catch (error) { return fail(res, 400, "Link inválido."); }
+  var tiktokUrl = validHttpUrl(body && body.url);
+  if (!tiktokUrl) return fail(res, 400, "Informe um link HTTP ou HTTPS válido.");
+  try {
+    await ensureSiteConfigSchema();
+    await sql.query("UPDATE configuracao_site SET tiktok_url_ios = $1 WHERE id = 1", [tiktokUrl]);
+    return json(res, 200, { url: tiktokUrl });
+  } catch (error) {
+    console.error("Falha ao salvar link do TikTok para iOS", error);
+    return fail(res, 500, "Não foi possível atualizar o link do TikTok para iOS.");
+  }
+}
 function publicPromotion(row) {
   return { ativa: row.ativa, quantidade_robux: row.quantidade_robux, quantidade_usuarios: row.quantidade_usuarios, quantidade_usuarios_total: row.quantidade_usuarios_total };
 }
@@ -134,9 +152,9 @@ async function readPromotion(res) {
 async function readSiteState(res) {
   try {
     await Promise.all([ensurePromotionSchema(), ensureSiteConfigSchema()]);
-    var result = await sql.query("SELECT p.ativa, p.quantidade_robux, p.quantidade_usuarios, p.quantidade_usuarios_total, c.tiktok_url FROM promocao p CROSS JOIN configuracao_site c WHERE p.id = 1 AND c.id = 1");
+    var result = await sql.query("SELECT p.ativa, p.quantidade_robux, p.quantidade_usuarios, p.quantidade_usuarios_total, c.tiktok_url, c.tiktok_url_ios FROM promocao p CROSS JOIN configuracao_site c WHERE p.id = 1 AND c.id = 1");
     var state = result.rows[0];
-    return json(res, 200, { url: state.tiktok_url, promocao: publicPromotion(state) }, { "Cache-Control": "public, max-age=0, s-maxage=1" });
+    return json(res, 200, { url: state.tiktok_url, url_ios: state.tiktok_url_ios, promocao: publicPromotion(state) }, { "Cache-Control": "public, max-age=0, s-maxage=1" });
   } catch (error) {
     console.error("Falha ao carregar configurações públicas", error);
     return fail(res, 500, "Não foi possível carregar as configurações do site.");
@@ -175,7 +193,7 @@ async function adminDashboard(req, res) {
       sql.query("SELECT id, nick_roblox, tiktok_inicio, data_criacao, repeticoes FROM (SELECT id, nick_roblox, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY data_criacao DESC, id DESC) AS ordem_nick FROM pedidos) agrupados WHERE ordem_nick = 1 ORDER BY data_criacao DESC, id DESC LIMIT $1 OFFSET $2", [pageSize + 1, page * pageSize]),
       sql.query("SELECT COUNT(DISTINCT LOWER(nick_roblox)) AS total FROM pedidos"),
       sql.query("SELECT ativa, quantidade_robux, quantidade_usuarios, quantidade_usuarios_total FROM promocao WHERE id = 1"),
-      sql.query("SELECT tiktok_url FROM configuracao_site WHERE id = 1")
+      sql.query("SELECT tiktok_url, tiktok_url_ios FROM configuracao_site WHERE id = 1")
     ]);
     return json(res, 200, {
       pedidos: results[0].rows.slice(0, pageSize).map(adminPedido),
@@ -183,7 +201,8 @@ async function adminDashboard(req, res) {
       totalPages: Math.max(1, Math.ceil(Number(results[1].rows[0].total) / pageSize)),
       totalNicks: Number(results[1].rows[0].total),
       promocao: publicPromotion(results[2].rows[0]),
-      url: results[3].rows[0].tiktok_url
+      url: results[3].rows[0].tiktok_url,
+      url_ios: results[3].rows[0].tiktok_url_ios
     });
   } catch (error) {
     console.error("Falha ao carregar painel administrativo", error);
@@ -291,6 +310,7 @@ async function handler(req, res) {
   if (pathname === "/api/promocao" && req.method === "POST") return savePromotion(req, res);
   if (pathname === "/api/configuracao/tiktok" && req.method === "GET") return readTikTokUrl(res);
   if (pathname === "/api/configuracao/tiktok" && req.method === "POST") return saveTikTokUrl(req, res);
+  if (pathname === "/api/configuracao/tiktok-ios" && req.method === "POST") return saveIosTikTokUrl(req, res);
   if (req.method === "POST" && pathname === "/api/pedidos") return createPedido(req, res);
   if (req.method === "DELETE" && pathname === "/api/pedidos") {
     if (!requireAdmin(req, res)) return;

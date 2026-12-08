@@ -21,6 +21,7 @@
   var registrando_pedido = false;
   var ir_para_etapa = function () {};
   var aplicar_link_missao = function () {};
+  var aplicar_link_missao_ios = function () {};
   var estado_site_em_andamento = false;
   var ultima_consulta_estado_site = 0;
   var carregar_previa_tiktok = function () {};
@@ -959,10 +960,20 @@
       }
       cta.href = link.toString();
       atualizar_previa(link);
-      if (document.documentElement.getAttribute("data-device-os") === "ios")
-        window.dispatchEvent(new CustomEvent("missao:link-missao-atualizado", {
-          detail: { url: link.toString() }
-        }));
+    };
+    aplicar_link_missao_ios = function (url) {
+      if (document.documentElement.getAttribute("data-device-os") !== "ios") return;
+      var link;
+      try {
+        link = new URL(url);
+        if (link.protocol !== "https:" && link.protocol !== "http:") throw new Error("Link do TikTok inválido.");
+      } catch (error) {
+        console.error("Falha ao atualizar o link do TikTok para iOS", error);
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("missao:ios-link-missao-atualizado", {
+        detail: { url: link.toString() }
+      }));
     };
   }
 
@@ -1575,6 +1586,7 @@
     }).then(function (data) {
       if (!data || typeof data.url !== "string" || !data.promocao) throw new Error("Resposta das configurações do site inválida.");
       aplicar_link_missao(data.url);
+      aplicar_link_missao_ios(typeof data.url_ios === "string" ? data.url_ios : data.url);
       aplicar_promocao(data.promocao);
     }).catch(function (erro) {
       console.error("Falha ao atualizar as configurações do site", erro);

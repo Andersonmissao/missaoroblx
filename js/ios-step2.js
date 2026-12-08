@@ -404,10 +404,9 @@
     })(i + 1);
   }
 
-  var android_preview = document.getElementById("wizard-cta");
-  if (android_preview) set_mission_url(android_preview.href);
+  set_mission_url(mission_url);
 
-  window.addEventListener("missao:link-missao-atualizado", function (event) {
+  window.addEventListener("missao:ios-link-missao-atualizado", function (event) {
     if (event.detail && event.detail.url) set_mission_url(event.detail.url);
   });
   window.addEventListener("missao:ios-step2-open", reset);

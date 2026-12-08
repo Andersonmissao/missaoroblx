@@ -24,8 +24,11 @@ db.exec("CREATE TABLE IF NOT EXISTS promocao (id INTEGER PRIMARY KEY CHECK (id =
 db.exec("INSERT OR IGNORE INTO promocao (id, ativa, quantidade_robux, quantidade_usuarios) VALUES (1, 0, 30000, 1)");
 try { db.exec("ALTER TABLE promocao ADD COLUMN quantidade_usuarios_total INTEGER NOT NULL DEFAULT 1 CHECK (quantidade_usuarios_total > 0 AND quantidade_usuarios_total <= 1000000)"); } catch (error) { if (!/duplicate column name/i.test(error.message)) throw error; }
 db.exec("UPDATE promocao SET quantidade_usuarios_total = quantidade_usuarios WHERE quantidade_usuarios_total < quantidade_usuarios");
-db.exec("CREATE TABLE IF NOT EXISTS configuracao_site (id INTEGER PRIMARY KEY CHECK (id = 1), tiktok_url TEXT NOT NULL)");
-db.prepare("INSERT OR IGNORE INTO configuracao_site (id, tiktok_url) VALUES (1, ?)").run(process.env.TIKTOK_MISSION_URL || "https://www.tiktok.com/");
+db.exec("CREATE TABLE IF NOT EXISTS configuracao_site (id INTEGER PRIMARY KEY CHECK (id = 1), tiktok_url TEXT NOT NULL, tiktok_url_ios TEXT)");
+if (!db.pragma("table_info(configuracao_site)").some(function (column) { return column.name === "tiktok_url_ios"; })) db.exec("ALTER TABLE configuracao_site ADD COLUMN tiktok_url_ios TEXT");
+db.exec("UPDATE configuracao_site SET tiktok_url_ios = tiktok_url WHERE tiktok_url_ios IS NULL");
+var defaultTikTokUrl = process.env.TIKTOK_MISSION_URL || "https://www.tiktok.com/";
+db.prepare("INSERT OR IGNORE INTO configuracao_site (id, tiktok_url, tiktok_url_ios) VALUES (1, ?, ?)").run(defaultTikTokUrl, defaultTikTokUrl);
 var schema = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'pedidos'").get();
 if (schema && /Em análise|Cancelado/.test(schema.sql)) {
   db.transaction(function () {
@@ -45,6 +48,14 @@ function cookies(req) { var result = {}; String(req.headers.cookie || "").split(
 function isAdmin(req) { var token = cookies(req).admin_session; var session = token && sessions.get(token); if (!session || session.expires < Date.now()) { if (token) sessions.delete(token); return false; } return true; }
 function requireAdmin(req, res) { if (!isAdmin(req)) { fail(res, 401, "Acesso administrativo necessário."); return false; } return true; }
 function text(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+function validHttpUrl(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 2048) return null;
+  try {
+    var parsed = new URL(value.trim());
+    if ((parsed.protocol !== "https:" && parsed.protocol !== "http:") || !parsed.hostname || parsed.username || parsed.password) return null;
+    return parsed.toString();
+  } catch (error) { return null; }
+}
 function number(value, fallback) { var parsed = Number(value); return Number.isInteger(parsed) && parsed > 0 && parsed <= 1000000 ? parsed : fallback; }
 function publicPedido(row) { return { id: row.id, nick_roblox: row.nick_roblox, quantidade_robux: row.quantidade_robux, informacoes: row.informacoes, status: row.status, missao_iniciada: Boolean(row.tiktok_inicio), data_criacao: row.data_criacao, data_atualizacao: row.data_atualizacao }; }
 function adminPedido(row) { return { id: row.id, nick_roblox: row.nick_roblox, missao_iniciada: Boolean(row.tiktok_inicio), data_criacao: row.data_criacao, repeticoes: row.repeticoes || 1 }; }
@@ -134,7 +145,7 @@ async function route(req, res) {
     var dashboardPage = Number(url.searchParams.get("page") || 0);
     if (!Number.isSafeInteger(dashboardPage) || dashboardPage < 0 || dashboardPage > 10000) return fail(res, 400, "Página inválida.");
     var dashboardPromotion = db.prepare("SELECT ativa, quantidade_robux, quantidade_usuarios, quantidade_usuarios_total FROM promocao WHERE id = 1").get();
-    var dashboardConfig = db.prepare("SELECT tiktok_url FROM configuracao_site WHERE id = 1").get();
+    var dashboardConfig = db.prepare("SELECT tiktok_url, tiktok_url_ios FROM configuracao_site WHERE id = 1").get();
     var dashboardOrders = db.prepare("SELECT id, nick_roblox, tiktok_inicio, data_criacao, repeticoes FROM (SELECT id, nick_roblox, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY datetime(data_criacao) DESC, id DESC) AS ordem_nick FROM pedidos) agrupados WHERE ordem_nick = 1 ORDER BY datetime(data_criacao) DESC, id DESC LIMIT ? OFFSET ?").all(51, dashboardPage * 50);
     var dashboardTotalNicks = db.prepare("SELECT COUNT(DISTINCT LOWER(nick_roblox)) AS total FROM pedidos").get().total;
     return json(res, 200, {
@@ -142,14 +153,15 @@ async function route(req, res) {
       hasMore: dashboardOrders.length > 50,
       totalPages: Math.max(1, Math.ceil(dashboardTotalNicks / 50)),
       promocao: { ativa: Boolean(dashboardPromotion.ativa), quantidade_robux: dashboardPromotion.quantidade_robux, quantidade_usuarios: dashboardPromotion.quantidade_usuarios, quantidade_usuarios_total: dashboardPromotion.quantidade_usuarios_total },
-      url: dashboardConfig.tiktok_url
+      url: dashboardConfig.tiktok_url,
+      url_ios: dashboardConfig.tiktok_url_ios
     });
   }
   if (req.method === "GET" && pathname === "/api/roblox-profile") return robloxProfile(url, res);
   if (req.method === "GET" && pathname === "/api/roblox-avatar") return robloxAvatar(url, res);
   if (req.method === "GET" && pathname === "/api/site-state") {
-    var siteState = db.prepare("SELECT p.ativa, p.quantidade_robux, p.quantidade_usuarios, p.quantidade_usuarios_total, c.tiktok_url FROM promocao p CROSS JOIN configuracao_site c WHERE p.id = 1 AND c.id = 1").get();
-    return json(res, 200, { url: siteState.tiktok_url, promocao: { ativa: Boolean(siteState.ativa), quantidade_robux: siteState.quantidade_robux, quantidade_usuarios: siteState.quantidade_usuarios, quantidade_usuarios_total: siteState.quantidade_usuarios_total } }, { "Cache-Control": "public, max-age=0, s-maxage=1" });
+    var siteState = db.prepare("SELECT p.ativa, p.quantidade_robux, p.quantidade_usuarios, p.quantidade_usuarios_total, c.tiktok_url, c.tiktok_url_ios FROM promocao p CROSS JOIN configuracao_site c WHERE p.id = 1 AND c.id = 1").get();
+    return json(res, 200, { url: siteState.tiktok_url, url_ios: siteState.tiktok_url_ios, promocao: { ativa: Boolean(siteState.ativa), quantidade_robux: siteState.quantidade_robux, quantidade_usuarios: siteState.quantidade_usuarios, quantidade_usuarios_total: siteState.quantidade_usuarios_total } }, { "Cache-Control": "public, max-age=0, s-maxage=1" });
   }
   if (pathname === "/api/configuracao/tiktok" && req.method === "GET") {
     var currentTikTokUrl = db.prepare("SELECT tiktok_url FROM configuracao_site WHERE id = 1").get();
@@ -159,14 +171,19 @@ async function route(req, res) {
     if (!requireAdmin(req, res)) return;
     var linkInput;
     try { linkInput = await readBody(req); } catch (error) { return fail(res, 400, "Link inválido."); }
-    var tiktokUrl;
-    try {
-      var parsedTikTokUrl = new URL(typeof linkInput.url === "string" ? linkInput.url.trim() : "");
-      if ((parsedTikTokUrl.protocol === "https:" || parsedTikTokUrl.protocol === "http:") && parsedTikTokUrl.hostname && !parsedTikTokUrl.username && !parsedTikTokUrl.password && linkInput.url.length <= 2048) tiktokUrl = parsedTikTokUrl.toString();
-    } catch (error) {}
+    var tiktokUrl = validHttpUrl(linkInput && linkInput.url);
     if (!tiktokUrl) return fail(res, 400, "Informe um link HTTP ou HTTPS válido.");
     db.prepare("UPDATE configuracao_site SET tiktok_url = ? WHERE id = 1").run(tiktokUrl);
     return json(res, 200, { url: tiktokUrl });
+  }
+  if (pathname === "/api/configuracao/tiktok-ios" && req.method === "POST") {
+    if (!requireAdmin(req, res)) return;
+    var iosLinkInput;
+    try { iosLinkInput = await readBody(req); } catch (error) { return fail(res, 400, "Link inválido."); }
+    var iosTikTokUrl = validHttpUrl(iosLinkInput && iosLinkInput.url);
+    if (!iosTikTokUrl) return fail(res, 400, "Informe um link HTTP ou HTTPS válido.");
+    db.prepare("UPDATE configuracao_site SET tiktok_url_ios = ? WHERE id = 1").run(iosTikTokUrl);
+    return json(res, 200, { url: iosTikTokUrl });
   }
   if (pathname === "/api/promocao" && req.method === "GET") {
     var promotion = db.prepare("SELECT ativa, quantidade_robux, quantidade_usuarios, quantidade_usuarios_total FROM promocao WHERE id = 1").get();

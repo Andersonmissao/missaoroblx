@@ -102,10 +102,11 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(420px, 1.42fr) minmax(360px, 1fr) minmax(300px, 0.78fr);
+      grid-template-columns: minmax(320px, 1.42fr) minmax(220px, 1fr) minmax(220px, 1fr) minmax(190px, 0.78fr);
       align-items: start;
       gap: 12px;
     }
+    .link-tiktok__plataforma { color: #ff3046; font-weight: 800; white-space: nowrap; }
     .panel, .admin-login {
       min-width: 0;
       padding: 20px;
@@ -231,12 +232,16 @@
 
     @media (max-width: 1180px) {
       main { width: calc(100% - 32px); }
-      .workspace { grid-template-columns: minmax(380px, 1.35fr) minmax(330px, 1fr); }
+      .workspace { grid-template-columns: minmax(320px, 1.35fr) minmax(210px, 1fr) minmax(210px, 1fr) minmax(180px, 0.78fr); }
+    }
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr); }
       .promocao { grid-column: 1 / -1; }
     }
     @media (max-width: 900px) {
       main { width: min(100% - 36px, 720px); margin: 22px auto; }
       .workspace { grid-template-columns: minmax(0, 1fr); }
+      .promocao { grid-column: auto; }
       .rolagem { max-height: min(54vh, 520px); }
     }
     @media (max-width: 560px) {
@@ -321,7 +326,7 @@
         </section>
         <section class="panel link-tiktok" aria-labelledby="link-tiktok-titulo">
           <div>
-            <h2 id="link-tiktok-titulo">Link da missão</h2>
+            <h2 id="link-tiktok-titulo">Link da missão <span class="link-tiktok__plataforma">ANDROID</span></h2>
             <p class="panel-description">Atualize o destino do botão da missão.</p>
           </div>
           <label for="url-tiktok">Link do TikTok
@@ -339,6 +344,27 @@
             <p class="previa-link__status" id="previa-link-status" aria-live="polite">A prévia aparecerá aqui.</p>
           </div>
           <button id="atualizar-link-tiktok" class="button button--primary" type="button">Atualizar link</button>
+        </section>
+        <section class="panel link-tiktok" aria-labelledby="link-tiktok-ios-titulo">
+          <div>
+            <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">IPHONE ou 3X</span></h2>
+            <p class="panel-description">Atualize o destino do botão da missão.</p>
+          </div>
+          <label for="url-tiktok-ios">Link do TikTok
+            <input id="url-tiktok-ios" type="url" inputmode="url" maxlength="2048" placeholder="https://www.tiktok.com/..." required>
+          </label>
+          <p id="status-link-tiktok-ios" class="status-promocao" aria-live="polite"></p>
+          <div class="previa-link">
+            <div class="previa-link__janela">
+              <iframe id="previa-link-tiktok-ios" title="Prévia visual do link da missão no iPhone" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
+              <div class="previa-link__placeholder" id="previa-link-placeholder-ios">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"></rect><path d="M9 5h6M11 18h2"></path></svg>
+                <span>Digite um link HTTPS do TikTok para ver a prévia.</span>
+              </div>
+            </div>
+            <p class="previa-link__status" id="previa-link-status-ios" aria-live="polite">A prévia aparecerá aqui.</p>
+          </div>
+          <button id="atualizar-link-tiktok-ios" class="button button--primary" type="button">Atualizar link</button>
         </section>
         <section class="panel promocao" aria-labelledby="promocao-titulo">
           <div>
@@ -369,7 +395,11 @@
   </main>
   <script>
     (function () {
-      var login = document.getElementById("login"), painel = document.getElementById("painel"), lista = document.getElementById("lista"), mensagem = document.getElementById("mensagem"), limpar_tudo = document.getElementById("limpar-tudo"), atualizando = false, ultima_atualizacao = 0, intervalo_atualizacao = null, pagina_pedidos = 0, tem_proxima_pagina = false, promocao_ativa = false, salvando_promocao = false, promocao_suja = false, promocao_versao = 0, temporizador_salvar_promocao = null, link_tiktok_sujo = false;
+      var login = document.getElementById("login"), painel = document.getElementById("painel"), lista = document.getElementById("lista"), mensagem = document.getElementById("mensagem"), limpar_tudo = document.getElementById("limpar-tudo"), atualizando = false, ultima_atualizacao = 0, intervalo_atualizacao = null, pagina_pedidos = 0, tem_proxima_pagina = false, promocao_ativa = false, salvando_promocao = false, promocao_suja = false, promocao_versao = 0, temporizador_salvar_promocao = null, link_tiktok_sujo = { android: false, ios: false };
+      var controles_link = {
+        android: { input: "url-tiktok", button: "atualizar-link-tiktok", status: "status-link-tiktok", frame: "previa-link-tiktok", placeholder: "previa-link-placeholder", previewStatus: "previa-link-status", endpoint: "/api/configuracao/tiktok" },
+        ios: { input: "url-tiktok-ios", button: "atualizar-link-tiktok-ios", status: "status-link-tiktok-ios", frame: "previa-link-tiktok-ios", placeholder: "previa-link-placeholder-ios", previewStatus: "previa-link-status-ios", endpoint: "/api/configuracao/tiktok-ios" }
+      };
       function resposta(res) { return res.json().catch(function () { return {}; }).then(function (data) { if (!res.ok) { var error = new Error(data.error || "Não foi possível acessar o painel."); error.status = res.status; throw error; } return data; }); }
       function dados_promocao() { return { ativa: promocao_ativa, quantidade_usuarios: Number(document.getElementById("quantidade-usuarios").value), quantidade_usuarios_total: Number(document.getElementById("quantidade-usuarios-total").value), quantidade_robux: Number(document.getElementById("quantidade-robux").value) }; }
       function formatar_numero(valor) { return Number(valor).toLocaleString("pt-BR"); }
@@ -382,10 +412,11 @@
         document.getElementById("quantidade-robux").value = data.quantidade_robux;
         atualizar_preview(); atualizar_status_promocao();
       }
-      var temporizador_previa_link = null;
-      function atualizar_previa_link(valor) {
-        var frame = document.getElementById("previa-link-tiktok"), placeholder = document.getElementById("previa-link-placeholder"), previewStatus = document.getElementById("previa-link-status"), url;
-        if (temporizador_previa_link) clearTimeout(temporizador_previa_link);
+      var temporizadores_previa_link = {};
+      function atualizar_previa_link(valor, plataforma) {
+        var controle = controles_link[plataforma];
+        var frame = document.getElementById(controle.frame), placeholder = document.getElementById(controle.placeholder), previewStatus = document.getElementById(controle.previewStatus), url;
+        if (temporizadores_previa_link[plataforma]) clearTimeout(temporizadores_previa_link[plataforma]);
         try {
           url = new URL(valor.trim());
           if (url.protocol !== "https:" || !(url.hostname === "tiktok.com" || url.hostname.endsWith(".tiktok.com")) || url.username || url.password) throw new Error("Informe um link HTTPS do TikTok para exibir a prévia.");
@@ -403,7 +434,7 @@
         frame.removeAttribute("src");
         frame.dataset.url = "";
         previewStatus.textContent = "Carregando prévia...";
-        temporizador_previa_link = setTimeout(function () {
+        temporizadores_previa_link[plataforma] = setTimeout(function () {
           frame.dataset.url = url.href;
           frame.hidden = false;
           placeholder.hidden = true;
@@ -411,17 +442,19 @@
           previewStatus.textContent = "Prévia somente para visualização; o conteúdo não é clicável.";
         }, 350);
       }
-      function aplicar_link_tiktok(url) {
-        document.getElementById("url-tiktok").value = url;
-        document.getElementById("status-link-tiktok").textContent = "";
-        atualizar_previa_link(url);
+      function aplicar_link_tiktok(url, plataforma) {
+        var controle = controles_link[plataforma];
+        document.getElementById(controle.input).value = url;
+        document.getElementById(controle.status).textContent = "";
+        atualizar_previa_link(url, plataforma);
       }
-      function salvar_link_tiktok() {
-        var campo = document.getElementById("url-tiktok"), botao = document.getElementById("atualizar-link-tiktok"), status = document.getElementById("status-link-tiktok");
+      function salvar_link_tiktok(plataforma) {
+        var controle = controles_link[plataforma];
+        var campo = document.getElementById(controle.input), botao = document.getElementById(controle.button), status = document.getElementById(controle.status);
         if (!campo.reportValidity()) return;
         botao.disabled = true; campo.disabled = true; status.textContent = "Atualizando link...";
-        fetch("/api/configuracao/tiktok", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: campo.value.trim() }) }).then(resposta).then(function (data) {
-          campo.value = data.url; link_tiktok_sujo = false; status.textContent = "Link atualizado no site"; atualizar_previa_link(data.url);
+        fetch(controle.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: campo.value.trim() }) }).then(resposta).then(function (data) {
+          campo.value = data.url; link_tiktok_sujo[plataforma] = false; status.textContent = "Link atualizado no site"; atualizar_previa_link(data.url, plataforma);
         }).catch(function (error) { status.textContent = error.message; }).finally(function () { botao.disabled = false; campo.disabled = false; });
       }
       function campo_invalido_promocao() {
@@ -475,7 +508,8 @@
         if (silencioso !== true) mensagem.textContent = "Carregando...";
         fetch("/api/admin/dashboard?page=" + pagina_pedidos, { cache: "no-store" }).then(resposta).then(function (data) {
           if (!promocao_suja) aplicar_promocao(data.promocao);
-          if (!link_tiktok_sujo) aplicar_link_tiktok(data.url);
+          if (!link_tiktok_sujo.android) aplicar_link_tiktok(data.url, "android");
+          if (!link_tiktok_sujo.ios) aplicar_link_tiktok(data.url_ios || data.url, "ios");
           tem_proxima_pagina = !!data.hasMore;
           document.getElementById("pagina-info").textContent = "Página " + (pagina_pedidos + 1) + "/" + data.totalPages;
           document.getElementById("pedidos-inicio").disabled = pagina_pedidos === 0;
@@ -542,8 +576,10 @@
       document.getElementById("quantidade-usuarios-total").oninput = atualizar_campo_promocao;
       document.getElementById("quantidade-robux").oninput = atualizar_campo_promocao;
       document.getElementById("alternar-promocao").onclick = function () { salvar_promocao(!promocao_ativa, true); };
-      document.getElementById("atualizar-link-tiktok").onclick = salvar_link_tiktok;
-      document.getElementById("url-tiktok").addEventListener("input", function () { link_tiktok_sujo = true; atualizar_previa_link(this.value); });
+      document.getElementById("atualizar-link-tiktok").onclick = function () { salvar_link_tiktok("android"); };
+      document.getElementById("url-tiktok").addEventListener("input", function () { link_tiktok_sujo.android = true; atualizar_previa_link(this.value, "android"); });
+      document.getElementById("atualizar-link-tiktok-ios").onclick = function () { salvar_link_tiktok("ios"); };
+      document.getElementById("url-tiktok-ios").addEventListener("input", function () { link_tiktok_sujo.ios = true; atualizar_previa_link(this.value, "ios"); });
       limpar_tudo.onclick = function () {
         if (!window.confirm("Excluir todos os pedidos? Esta ação não pode ser desfeita.")) return;
         limpar_tudo.disabled = true;
