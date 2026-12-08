@@ -1024,7 +1024,7 @@ html[data-device-os="ios"] #wizard > .wizard__nav {
   grid-column: 1 / -1;
   grid-row: 4;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0.5rem;
 }
 .missao-alternativa__acoes .btn-nav--forte { margin-left: 0; }
