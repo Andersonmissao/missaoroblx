@@ -25,10 +25,10 @@
       "Quando o aplicativo carregar, não mexa, aguarde aparecer a mensagem \"Você aceitou meu convite\"."
     ],
     3: [
-      "Você abriu o link da missão.",
-      "Aguarde enquanto confirmamos sua participação.",
-      "A confirmação será exibida nesta página.",
-      "Quando terminar, toque em Concluir."
+      "Ótimo, você abriu o link!",
+      "Fique na temu por alguns segundos até aparecer a mensagem (Você aceitou meu convite).",
+      "Sua participação foi registrada. Certifique-se de que esta tela apareceu para você na Temu.",
+      "Se sim! Deixe um comentario e depois clique em finalizar enquanto conferimos tudo antes de enviar seus robux."
     ]
   };
   var narration_audio = {
@@ -43,6 +43,12 @@
       "/audio/narracao/ios-passo-2-2.mp3",
       "/audio/narracao/ios-passo-2-3.mp3",
       "/audio/narracao/ios-passo-2-4.mp3"
+    ],
+    3: [
+      "/audio/narracao/ios-passo-3-1.mp3",
+      "/audio/narracao/ios-passo-3-2.mp3",
+      "/audio/narracao/ios-passo-3-3.mp3",
+      "/audio/narracao/ios-passo-3-4.mp3"
     ]
   };
   var progress = {
@@ -86,6 +92,8 @@
     order_pending: false,
     confirming: false,
     completed: false,
+    timer_finished: false,
+    card3_waiting: false,
     countdown_end: 0,
     timer: null
   };
@@ -97,7 +105,7 @@
 
   function preparar_audios_narracao() {
     if (!window.Audio) return;
-    for (var card = 1; card <= 2; card++) {
+    for (var card = 1; card <= 3; card++) {
       for (var i = 0; i < narration_audio[card].length; i++) {
         var source = narration_audio[card][i];
         var audio = new Audio();
@@ -250,14 +258,22 @@
     }
   }
 
-  function play_card(card, on_done) {
+  function play_card(card, on_done, start_index) {
     parar_audio_narracao();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (card === 3) state.card3_waiting = false;
     var narration_id = ++state.narration;
     var session_id = state.session;
 
     function play_line(index) {
       if (session_id !== state.session || narration_id !== state.narration) return;
+      if (card === 3 && index === 1 && !state.timer_finished) {
+        state.card3_waiting = true;
+        progress[card][0].classList.add("is-concluida");
+        progress[card][0].classList.remove("is-falando");
+        status[card].textContent = "Aguardando o fim do timer";
+        return;
+      }
       if (index >= lines[card].length) {
         status[card].textContent = "Narração concluída";
         cards[card].classList.add("is-concluida");
@@ -280,7 +296,7 @@
     for (var focus_card = 1; focus_card <= 3; focus_card++)
       cards[focus_card].classList.toggle("is-em-foco", focus_card === card);
     cards[card].classList.remove("is-concluida");
-    play_line(0);
+    play_line(typeof start_index === "number" ? start_index : 0);
   }
 
   function reveal_second_card() {
@@ -309,6 +325,8 @@
     state.order_pending = false;
     state.confirming = false;
     state.completed = false;
+    state.timer_finished = false;
+    state.card3_waiting = false;
     clear_timer();
     cancel_narration();
 
@@ -368,8 +386,9 @@
     try {
       username = current_username();
     } catch (error) {
+      state.visited = false;
       message.textContent = error.message;
-      return;
+      return false;
     }
 
     state.order_pending = true;
@@ -397,8 +416,12 @@
       state.order_pending = false;
       state.visited = false;
       back.disabled = false;
+      state.card3_waiting = false;
+      cards[3].hidden = true;
+      cancel_narration();
       message.textContent = error.message;
     });
+    return true;
   }
 
   function start_countdown() {
@@ -413,6 +436,7 @@
       wait_progress.style.width = Math.round(((countdown_seconds - remaining) / countdown_seconds) * 100) + "%";
       if (!remaining) {
         clear_timer();
+        state.timer_finished = true;
         confirm_order();
       }
     }
@@ -425,9 +449,7 @@
     if (!state.order_id || state.confirming || state.completed) return;
     state.confirming = true;
     wait.hidden = true;
-    cards[3].hidden = false;
-    animate(cards[3]);
-    play_card(3);
+    if (state.card3_waiting) play_card(3, null, 1);
     message.textContent = "Verificando sua participação...";
     retry.hidden = true;
 
@@ -467,7 +489,15 @@
 
     state.visited = true;
     preview.classList.remove("btn--pulsando");
-    start_order();
+    if (!start_order()) {
+      event.preventDefault();
+      return;
+    }
+    if (cards[3].hidden) {
+      cards[3].hidden = false;
+      animate(cards[3]);
+    }
+    play_card(3);
   });
 
   skip.addEventListener("click", function () {
