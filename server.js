@@ -59,9 +59,7 @@ function validHttpUrl(value) {
 function number(value, fallback) { var parsed = Number(value); return Number.isInteger(parsed) && parsed > 0 && parsed <= 1000000 ? parsed : fallback; }
 function publicPedido(row) { return { id: row.id, nick_roblox: row.nick_roblox, quantidade_robux: row.quantidade_robux, informacoes: row.informacoes, status: row.status, missao_iniciada: Boolean(row.tiktok_inicio), data_criacao: row.data_criacao, data_atualizacao: row.data_atualizacao }; }
 function adminPedido(row) {
-  var info = String(row.informacoes || "");
-  var tipoMissao = /temu|\(iOS\)/i.test(info) ? "Temu" : "TikTok";
-  return { id: row.id, nick_roblox: row.nick_roblox, missao_iniciada: Boolean(row.tiktok_inicio), tipo_missao: tipoMissao, data_criacao: row.data_criacao, repeticoes: row.repeticoes || 1 };
+  return { id: row.id, nick_roblox: row.nick_roblox, missao_iniciada: Boolean(row.tiktok_inicio), tipo_missao: row.tipo_missao, data_criacao: row.data_criacao, repeticoes: row.repeticoes || 1 };
 }
 async function createPedido(req, res) {
   try {
@@ -150,7 +148,7 @@ async function route(req, res) {
     if (!Number.isSafeInteger(dashboardPage) || dashboardPage < 0 || dashboardPage > 10000) return fail(res, 400, "Página inválida.");
     var dashboardPromotion = db.prepare("SELECT ativa, quantidade_robux, quantidade_usuarios, quantidade_usuarios_total FROM promocao WHERE id = 1").get();
     var dashboardConfig = db.prepare("SELECT tiktok_url, tiktok_url_ios FROM configuracao_site WHERE id = 1").get();
-    var dashboardOrders = db.prepare("SELECT id, nick_roblox, informacoes, tiktok_inicio, data_criacao, repeticoes FROM (SELECT id, nick_roblox, informacoes, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY datetime(data_criacao) DESC, id DESC) AS ordem_nick FROM pedidos) agrupados WHERE ordem_nick = 1 ORDER BY datetime(data_criacao) DESC, id DESC LIMIT ? OFFSET ?").all(51, dashboardPage * 50);
+    var dashboardOrders = db.prepare("SELECT recentes.id, recentes.nick_roblox, recentes.tiktok_inicio, recentes.data_criacao, recentes.repeticoes, CASE WHEN origens.primeiro_temu_id IS NULL THEN 'TikTok' WHEN origens.primeiro_tiktok_id IS NULL THEN 'Temu' WHEN origens.primeiro_temu_id < origens.primeiro_tiktok_id THEN 'Temu+TikTok' ELSE 'TikTok+Temu' END AS tipo_missao FROM (SELECT id, nick_roblox, tiktok_inicio, data_criacao, COUNT(*) OVER (PARTITION BY LOWER(nick_roblox)) AS repeticoes, ROW_NUMBER() OVER (PARTITION BY LOWER(nick_roblox) ORDER BY datetime(data_criacao) DESC, id DESC) AS ordem_nick FROM pedidos) recentes JOIN (SELECT LOWER(nick_roblox) AS nick_key, MIN(CASE WHEN LOWER(COALESCE(informacoes, '')) LIKE '%temu%' OR LOWER(COALESCE(informacoes, '')) LIKE '%(ios)%' THEN id END) AS primeiro_temu_id, MIN(CASE WHEN LOWER(COALESCE(informacoes, '')) NOT LIKE '%temu%' AND LOWER(COALESCE(informacoes, '')) NOT LIKE '%(ios)%' THEN id END) AS primeiro_tiktok_id FROM pedidos GROUP BY LOWER(nick_roblox)) origens ON origens.nick_key = LOWER(recentes.nick_roblox) WHERE recentes.ordem_nick = 1 ORDER BY datetime(recentes.data_criacao) DESC, recentes.id DESC LIMIT ? OFFSET ?").all(51, dashboardPage * 50);
     var dashboardTotalNicks = db.prepare("SELECT COUNT(DISTINCT LOWER(nick_roblox)) AS total FROM pedidos").get().total;
     return json(res, 200, {
       pedidos: dashboardOrders.slice(0, 50).map(adminPedido),
