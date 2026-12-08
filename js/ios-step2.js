@@ -89,15 +89,11 @@
 
     mission_url = url.toString();
     preview.href = mission_url;
-    var host = url.hostname.toLowerCase();
-    var is_tiktok = url.protocol === "https:" &&
-      (host === "tiktok.com" || host.endsWith(".tiktok.com"));
-
-    if (!is_tiktok) {
+    if (url.protocol !== "https:") {
       frame.hidden = true;
       frame.removeAttribute("src");
       placeholder.hidden = false;
-      placeholder_text.textContent = "A prévia está disponível para links HTTPS do TikTok.";
+      placeholder_text.textContent = "A prévia está disponível para links HTTPS.";
       return;
     }
 

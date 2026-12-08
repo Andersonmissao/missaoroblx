@@ -348,10 +348,10 @@
         <section class="panel link-tiktok" aria-labelledby="link-tiktok-ios-titulo">
           <div>
             <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">IPHONE ou 3X</span></h2>
-            <p class="panel-description">Atualize o destino do botão da missão.</p>
+            <p class="panel-description">Use um link HTTPS. O site de destino pode bloquear a prévia.</p>
           </div>
-          <label for="url-tiktok-ios">Link do TikTok
-            <input id="url-tiktok-ios" type="url" inputmode="url" maxlength="2048" placeholder="https://www.tiktok.com/..." required>
+          <label for="url-tiktok-ios">Link da missão
+            <input id="url-tiktok-ios" type="url" inputmode="url" maxlength="2048" placeholder="https://..." required>
           </label>
           <p id="status-link-tiktok-ios" class="status-promocao" aria-live="polite"></p>
           <div class="previa-link">
@@ -359,7 +359,7 @@
               <iframe id="previa-link-tiktok-ios" title="Prévia visual do link da missão no iPhone" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
               <div class="previa-link__placeholder" id="previa-link-placeholder-ios">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"></rect><path d="M9 5h6M11 18h2"></path></svg>
-                <span>Digite um link HTTPS do TikTok para ver a prévia.</span>
+                <span>Digite um link HTTPS para ver a prévia.</span>
               </div>
             </div>
             <p class="previa-link__status" id="previa-link-status-ios" aria-live="polite">A prévia aparecerá aqui.</p>
@@ -419,13 +419,15 @@
         if (temporizadores_previa_link[plataforma]) clearTimeout(temporizadores_previa_link[plataforma]);
         try {
           url = new URL(valor.trim());
-          if (url.protocol !== "https:" || !(url.hostname === "tiktok.com" || url.hostname.endsWith(".tiktok.com")) || url.username || url.password) throw new Error("Informe um link HTTPS do TikTok para exibir a prévia.");
+          var tiktok_https = url.hostname === "tiktok.com" || url.hostname.endsWith(".tiktok.com");
+          if (url.protocol !== "https:" || (plataforma !== "ios" && !tiktok_https) || url.username || url.password) throw new Error("Link incompatível com a prévia.");
         } catch (error) {
           frame.hidden = true;
           placeholder.hidden = false;
           frame.removeAttribute("src");
           frame.dataset.url = "";
-          previewStatus.textContent = valor.trim() ? "A prévia está disponível para links HTTPS do TikTok." : "A prévia aparecerá aqui.";
+          if (valor.trim()) previewStatus.textContent = plataforma === "ios" ? "A prévia exige um link HTTPS válido." : "A prévia está disponível para links HTTPS do TikTok.";
+          else previewStatus.textContent = "A prévia aparecerá aqui.";
           return;
         }
         if (frame.dataset.url === url.href && !frame.hidden) return;
