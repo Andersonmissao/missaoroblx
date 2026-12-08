@@ -1,8 +1,6 @@
 (function () {
   "use strict";
 
-  if (document.documentElement.getAttribute("data-device-os") !== "ios") return;
-
   var stage = document.getElementById("ios-step2");
   if (!stage) return;
 
@@ -99,6 +97,8 @@
     timer: null
   };
   var mission_url = "https://www.tiktok.com/";
+  var stage_activated = false;
+  var audios_prepared = false;
   var countdown_seconds = 60;
   var audios_narracao = {};
   var audio_narracao_atual = null;
@@ -131,8 +131,6 @@
     audio.currentTime = 0;
   }
 
-  preparar_audios_narracao();
-
   function set_mission_url(value) {
     var url;
     try {
@@ -143,6 +141,7 @@
     }
 
     mission_url = url.toString();
+    if (!stage_activated) return;
     preview.href = mission_url;
     if (url.protocol !== "https:") {
       frame.hidden = true;
@@ -325,6 +324,12 @@
 
   function reset() {
     state.session += 1;
+    stage_activated = true;
+    if (!audios_prepared) {
+      preparar_audios_narracao();
+      audios_prepared = true;
+    }
+    set_mission_url(mission_url);
     state.visited = false;
     state.order_id = null;
     state.order_pending = false;
@@ -526,6 +531,7 @@
     clear_timer();
     cancel_narration();
     stage.hidden = true;
+    stage_activated = false;
   });
 
   back.addEventListener("click", leave_step2);
@@ -539,8 +545,6 @@
       });
     })(i + 1);
   }
-
-  set_mission_url(mission_url);
 
   window.addEventListener("missao:ios-link-missao-atualizado", function (event) {
     if (event.detail && event.detail.url) set_mission_url(event.detail.url);

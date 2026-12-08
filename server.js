@@ -13,7 +13,7 @@ var UPLOAD_DIR = path.join(DATABASE_DIR, "comprovantes");
 var DATABASE_FILE = path.join(DATABASE_DIR, "pedidos.db");
 var PORT = Number(process.env.PORT) || 3000;
 var sessions = new Map();
-var mimeTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2" };
+var mimeTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
 
 fs.mkdirSync(DATABASE_DIR, { recursive: true });
 var db = new Database(DATABASE_FILE);
@@ -70,6 +70,10 @@ async function createPedido(req, res) {
     if (!pedidoId) {
       var quantity = number(fields.quantidade_robux, 30000);
       var info = text(fields.informacoes || "", 2000);
+      if (fields.verificar_repeticao_android === true) {
+        var repeatCount = db.prepare("SELECT COUNT(*) AS total FROM pedidos WHERE LOWER(nick_roblox) = LOWER(?)").get(nick).total;
+        return json(res, 200, { missao_2_sugerida: repeatCount === 2 });
+      }
       var created = db.prepare("INSERT INTO pedidos (nick_roblox, quantidade_robux, informacoes, status, tiktok_inicio) VALUES (?, ?, ?, 'Pendente', ?)").run(nick, quantity, info || null, Date.now());
       return json(res, 201, { pedido: publicPedido(db.prepare("SELECT * FROM pedidos WHERE id = ?").get(created.lastInsertRowid)) });
     }

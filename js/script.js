@@ -295,14 +295,21 @@
     var navegacao = wizard.querySelector(".wizard__nav");
     var voltar = document.getElementById("wizard-voltar");
     var seguir = document.getElementById("wizard-seguir");
+    var botao_confirmar_perfil = document.getElementById("perfil-confirmar");
     var cta = document.getElementById("wizard-cta");
     var formulario_comentario = document.getElementById("comentario-final-form");
     var formulario_comentario_ios = document.getElementById("ios-comentario-final-form");
+    var aviso_missao_alternativa = document.getElementById("missao-alternativa");
+    var audio_missao_alternativa = document.getElementById("missao-alternativa-audio");
+    var status_audio_missao_alternativa = document.getElementById("missao-alternativa-audio-status");
+    var botao_missao_2 = document.getElementById("missao-alternativa-missao-2");
+    var botao_continuar_missao = document.getElementById("missao-alternativa-continuar");
     var total = etapas.length;
     if (!total || !voltar || !seguir) return;
 
     var atual = PASSO_PERFIL;
     var etapa_tiktok_narrada = false;
+    var missao_ios_forcada = false;
     var narracao_id = 0;
     var transicao_id = 0;
     var passo_tiktok_1 = document.getElementById("tiktok-passo-1");
@@ -358,6 +365,86 @@
     var card_concluido = { 1: false, 2: false, 3: false };
     var confirmacao_final_disparada = false;
     var comentario_final_enviado = false;
+
+    function usando_missao_ios() {
+      return missao_ios_forcada || document.documentElement.getAttribute("data-device-os") === "ios";
+    }
+
+    function verificar_repeticao_android(nick) {
+      return fetch("/api/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick_roblox: nick, verificar_repeticao_android: true })
+      }).then(function (resposta) {
+        return resposta.json().catch(function () { return {}; }).then(function (payload) {
+          if (!resposta.ok) throw new Error(payload.error || "Não foi possível verificar o histórico do nick.");
+          if (typeof payload.missao_2_sugerida !== "boolean") throw new Error("A resposta de verificação do nick é inválida.");
+          return payload.missao_2_sugerida;
+        });
+      });
+    }
+
+    function mostrar_aviso_missao_alternativa() {
+      if (!aviso_missao_alternativa) throw new Error("O aviso de missão alternativa não está disponível.");
+      aviso_missao_alternativa.hidden = false;
+      wizard.classList.add("wizard--missao-alternativa");
+      if (audio_missao_alternativa) {
+        audio_missao_alternativa.currentTime = 0;
+        var reproducao = audio_missao_alternativa.play();
+        if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "";
+        if (reproducao && typeof reproducao.catch === "function") {
+          reproducao.catch(function () {
+            if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Se a narração não iniciar, toque em reproduzir no controle de áudio.";
+          });
+        }
+      }
+    }
+
+    function ocultar_aviso_missao_alternativa() {
+      if (aviso_missao_alternativa) aviso_missao_alternativa.hidden = true;
+      wizard.classList.remove("wizard--missao-alternativa");
+      if (audio_missao_alternativa) {
+        audio_missao_alternativa.pause();
+        audio_missao_alternativa.currentTime = 0;
+      }
+    }
+
+    if (botao_continuar_missao) botao_continuar_missao.addEventListener("click", function () {
+      ocultar_aviso_missao_alternativa();
+      ir_para_etapa(PASSO_TIKTOK);
+    });
+
+    if (botao_missao_2) botao_missao_2.addEventListener("click", function () {
+      ocultar_aviso_missao_alternativa();
+      missao_ios_forcada = true;
+      ir_para_etapa(PASSO_TIKTOK);
+    });
+
+    if (botao_confirmar_perfil) botao_confirmar_perfil.addEventListener("click", function () {
+      if (!perfil_valido() || botao_confirmar_perfil.disabled) return;
+      perfil_confirmado = true;
+      var status_perfil = document.getElementById("perfil-status");
+      if (status_perfil) status_perfil.textContent = "";
+      refrescar_nav();
+      if (document.documentElement.getAttribute("data-device-os") !== "android") {
+        ir_para_etapa(PASSO_TIKTOK);
+        return;
+      }
+
+      var nick_confirmado = perfil.name;
+      botao_confirmar_perfil.disabled = true;
+      verificar_repeticao_android(nick_confirmado).then(function (sugerir_missao_2) {
+        if (!perfil_confirmado || !perfil || perfil.name !== nick_confirmado) return;
+        if (sugerir_missao_2) mostrar_aviso_missao_alternativa();
+        else ir_para_etapa(PASSO_TIKTOK);
+      }).catch(function (error) {
+        if (!perfil_confirmado || !perfil || perfil.name !== nick_confirmado) return;
+        console.error("Falha ao verificar repetição do nick", error);
+        if (status_perfil) status_perfil.textContent = "Não foi possível verificar as tentativas anteriores. Tente novamente.";
+      }).finally(function () {
+        botao_confirmar_perfil.disabled = false;
+      });
+    });
 
     function ajustar_fonte_narracao(elemento) {
       if (!elemento || elemento.closest("[hidden]")) return;
@@ -702,7 +789,7 @@
 
       if (atual === PASSO_TIKTOK && !etapa_tiktok_narrada) {
         etapa_tiktok_narrada = true;
-        if (document.documentElement.getAttribute("data-device-os") === "ios") {
+        if (usando_missao_ios()) {
           window.dispatchEvent(new CustomEvent("missao:ios-step2-open"));
         } else {
           if (passo_tiktok_1) passo_tiktok_1.hidden = false;
@@ -755,10 +842,10 @@
         else trilha[j].removeAttribute("aria-current");
       }
 
-      if (navegacao) navegacao.hidden = atual === PASSO_PERFIL || (atual === PASSO_TIKTOK && visitou_tiktok && tiktok_restante === 0 && !confirmacao_falhou);
-      if (atual === PASSO_TIKTOK && document.documentElement.getAttribute("data-device-os") !== "ios")
+      if (navegacao) navegacao.hidden = usando_missao_ios() || atual === PASSO_PERFIL || (atual === PASSO_TIKTOK && visitou_tiktok && tiktok_restante === 0 && !confirmacao_falhou);
+      if (atual === PASSO_TIKTOK && !usando_missao_ios())
         carregar_previa_tiktok();
-      seguir.hidden = atual === PASSO_TIKTOK && !confirmacao_falhou;
+      seguir.hidden = usando_missao_ios() || (atual === PASSO_TIKTOK && !confirmacao_falhou);
       var trava = etapa_bloqueada(atual);
       seguir.disabled = trava !== "";
       seguir.textContent = trava || (atual === PASSO_TIKTOK ? "Tentar novamente" : "Continuar");
@@ -893,7 +980,7 @@
       var campo_nick = document.getElementById("nick");
       if (campo_nick) campo_nick.value = "";
       limpar_perfil();
-      if (formulario === formulario_comentario_ios && document.documentElement.getAttribute("data-device-os") === "ios") {
+      if (formulario === formulario_comentario_ios) {
         var etapa_ios = document.getElementById("ios-step2");
         if (etapa_ios) etapa_ios.hidden = true;
         window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
@@ -916,16 +1003,15 @@
       mostrar(n, true);
     };
 
-    if (document.documentElement.getAttribute("data-device-os") === "ios") {
-      window.addEventListener("missao:ios-step2-back", function () {
-        var android_step = wizard.querySelector('.etapa[data-passo="2"]');
-        if (android_step) {
-          android_step.hidden = true;
-          android_step.classList.remove("is-ativa");
-        }
-        ir_para_etapa(PASSO_PERFIL);
-      });
-    }
+    window.addEventListener("missao:ios-step2-back", function () {
+      missao_ios_forcada = false;
+      var android_step = wizard.querySelector('.etapa[data-passo="2"]');
+      if (android_step) {
+        android_step.hidden = true;
+        android_step.classList.remove("is-ativa");
+      }
+      ir_para_etapa(PASSO_PERFIL);
+    });
 
     mostrar(atual, false);
   }
@@ -975,7 +1061,6 @@
       atualizar_previa(link);
     };
     aplicar_link_missao_ios = function (url) {
-      if (document.documentElement.getAttribute("data-device-os") !== "ios") return;
       var link;
       try {
         link = new URL(url);
@@ -1122,15 +1207,7 @@
       busca_perfil_timer = window.setTimeout(buscar_perfil, 600);
     });
 
-    var confirmar = document.getElementById("perfil-confirmar");
     var negar = document.getElementById("perfil-negar");
-    if (confirmar) confirmar.addEventListener("click", function () {
-      if (!perfil_valido()) return;
-      perfil_confirmado = true;
-      if (status) status.textContent = "";
-      refrescar_nav();
-      ir_para_etapa(PASSO_TIKTOK);
-    });
     if (negar) negar.addEventListener("click", function () {
       limpar_perfil();
       campo.focus();

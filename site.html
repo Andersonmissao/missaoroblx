@@ -24,9 +24,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/style.css?v=color-19">
-<script src="js/script.js?v=ios-comments-1" defer></script>
-<script src="js/ios-step2.js?v=ios-comments-1" defer></script>
+<link rel="stylesheet" href="css/style.css?v=repeat-mission-1">
+<script src="js/script.js?v=repeat-mission-1" defer></script>
+<script src="js/ios-step2.js?v=repeat-mission-1" defer></script>
 </head>
 
 <body>
@@ -85,6 +85,18 @@
         <h1>RESGATE SEUS <span id="quantidade-resgate">30K</span> DE <span class="dourado">ROBUX</span></h1>
 
         <div class="wizard__palco" aria-live="polite">
+          <section class="missao-alternativa" id="missao-alternativa" aria-labelledby="missao-alternativa-titulo" hidden>
+            <span class="etapa__conta">Escolha sua missão</span>
+            <h3 id="missao-alternativa-titulo">Ei, você está tentando muitas vezes seguidas</h3>
+            <p>Que tal a gente tentar outra missão? Clique em “Missão 2” ou, se deseja continuar com a mesma, clique em “Continuar”.</p>
+            <audio id="missao-alternativa-audio" controls preload="none" src="/audio/narracao/repeticao-missao-3x.mp3" aria-label="Narração sobre escolher outra missão ou continuar"></audio>
+            <small id="missao-alternativa-audio-status" aria-live="polite"></small>
+            <div class="missao-alternativa__acoes">
+              <button class="btn-nav btn-nav--forte" id="missao-alternativa-missao-2" type="button">Missão 2</button>
+              <button class="btn-nav" id="missao-alternativa-continuar" type="button">Continuar</button>
+            </div>
+          </section>
+
           <article class="etapa" data-passo="1">
             <span class="etapa__conta">Etapa 1 de 2</span>
             <h3 tabindex="-1">Qual seu nick do Roblox?</h3>

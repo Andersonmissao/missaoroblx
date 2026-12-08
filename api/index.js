@@ -215,6 +215,10 @@ async function createPedido(req, res) {
     var nick = text(fields && fields.nick_roblox, 20);
     if (!/^[A-Za-z0-9_]{3,20}$/.test(nick)) return fail(res, 400, "Nick Roblox inválido.");
     await ensureSchema();
+    if (fields.verificar_repeticao_android === true) {
+      var repeatCount = await sql.query("SELECT COUNT(*) AS total FROM pedidos WHERE LOWER(nick_roblox) = LOWER($1)", [nick]);
+      return json(res, 200, { missao_2_sugerida: Number(repeatCount.rows[0].total) === 2 });
+    }
     var pedidoId = Number(fields.pedido_id || 0);
     if (!pedidoId) {
       var quantity = number(fields.quantidade_robux, 30000);
