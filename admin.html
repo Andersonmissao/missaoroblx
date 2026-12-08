@@ -102,12 +102,10 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(320px, 1.42fr) minmax(220px, 1fr) minmax(220px, 1fr) minmax(190px, 0.78fr);
+      grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
       align-items: start;
       gap: 12px;
     }
-    .pedidos-panel { grid-column: span 2; }
-    .promocao { grid-column: 1 / -1; }
     .link-tiktok__plataforma { color: #ff3046; font-weight: 800; white-space: nowrap; }
     .panel, .admin-login {
       min-width: 0;
@@ -233,17 +231,14 @@
 
     @media (max-width: 1180px) {
       main { width: calc(100% - 32px); }
-      .workspace { grid-template-columns: minmax(320px, 1.35fr) minmax(210px, 1fr) minmax(210px, 1fr) minmax(180px, 0.78fr); }
     }
     @media (max-width: 1000px) {
       .workspace { grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr); }
-      .pedidos-panel { grid-column: 1 / -1; }
+      .pedidos-panel, .promocao { grid-column: 1 / -1; }
     }
     @media (max-width: 900px) {
       main { width: min(100% - 36px, 720px); margin: 22px auto; }
       .workspace { grid-template-columns: minmax(0, 1fr); }
-      .pedidos-panel { grid-column: auto; }
-      .promocao { grid-column: auto; }
       .rolagem { max-height: min(54vh, 520px); }
     }
     @media (max-width: 560px) {
@@ -349,10 +344,10 @@
         </section>
         <section class="panel link-tiktok" aria-labelledby="link-tiktok-ios-titulo">
           <div>
-            <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">Temu</span></h2>
+            <h2 id="link-tiktok-ios-titulo">Link da missão <span class="link-tiktok__plataforma">IPHONE ou 3X</span></h2>
             <p class="panel-description">Atualize o destino do botão da missão.</p>
           </div>
-          <label for="url-tiktok-ios">Link da missão TEMU OU 3X
+          <label for="url-tiktok-ios">Link da missão Temu
             <input id="url-tiktok-ios" type="url" inputmode="url" maxlength="2048" placeholder="https://..." required>
           </label>
           <p id="status-link-tiktok-ios" class="status-promocao" aria-live="polite"></p>
