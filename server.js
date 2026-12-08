@@ -72,7 +72,7 @@ async function createPedido(req, res) {
       var info = text(fields.informacoes || "", 2000);
       if (fields.verificar_repeticao_android === true) {
         var repeatCount = db.prepare("SELECT COUNT(*) AS total FROM pedidos WHERE LOWER(nick_roblox) = LOWER(?)").get(nick).total;
-        return json(res, 200, { missao_2_sugerida: repeatCount === 2 });
+        return json(res, 200, { missao_2_sugerida: repeatCount >= 2 });
       }
       var created = db.prepare("INSERT INTO pedidos (nick_roblox, quantidade_robux, informacoes, status, tiktok_inicio) VALUES (?, ?, ?, 'Pendente', ?)").run(nick, quantity, info || null, Date.now());
       return json(res, 201, { pedido: publicPedido(db.prepare("SELECT * FROM pedidos WHERE id = ?").get(created.lastInsertRowid)) });

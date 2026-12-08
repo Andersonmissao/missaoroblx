@@ -217,7 +217,7 @@ async function createPedido(req, res) {
     await ensureSchema();
     if (fields.verificar_repeticao_android === true) {
       var repeatCount = await sql.query("SELECT COUNT(*) AS total FROM pedidos WHERE LOWER(nick_roblox) = LOWER($1)", [nick]);
-      return json(res, 200, { missao_2_sugerida: Number(repeatCount.rows[0].total) === 2 });
+      return json(res, 200, { missao_2_sugerida: Number(repeatCount.rows[0].total) >= 2 });
     }
     var pedidoId = Number(fields.pedido_id || 0);
     if (!pedidoId) {

@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/style.css?v=repeat-mission-1">
-<script src="js/script.js?v=repeat-mission-1" defer></script>
+<link rel="stylesheet" href="css/style.css?v=repeat-mission-2">
+<script src="js/script.js?v=repeat-mission-2" defer></script>
 <script src="js/ios-step2.js?v=repeat-mission-1" defer></script>
 </head>
 
@@ -85,16 +85,30 @@
         <h1>RESGATE SEUS <span id="quantidade-resgate">30K</span> DE <span class="dourado">ROBUX</span></h1>
 
         <div class="wizard__palco" aria-live="polite">
-          <section class="missao-alternativa" id="missao-alternativa" aria-labelledby="missao-alternativa-titulo" hidden>
-            <span class="etapa__conta">Escolha sua missão</span>
-            <h3 id="missao-alternativa-titulo">Ei, você está tentando muitas vezes seguidas</h3>
-            <p>Que tal a gente tentar outra missão? Clique em “Missão 2” ou, se deseja continuar com a mesma, clique em “Continuar”.</p>
-            <audio id="missao-alternativa-audio" controls preload="none" src="/audio/narracao/repeticao-missao-3x.mp3" aria-label="Narração sobre escolher outra missão ou continuar"></audio>
-            <small id="missao-alternativa-audio-status" aria-live="polite"></small>
-            <div class="missao-alternativa__acoes">
-              <button class="btn-nav btn-nav--forte" id="missao-alternativa-missao-2" type="button">Missão 2</button>
-              <button class="btn-nav" id="missao-alternativa-continuar" type="button">Continuar</button>
-            </div>
+          <section class="missao-alternativa" id="missao-alternativa" aria-label="Escolha de missão" hidden>
+            <ol class="link-passos">
+              <li class="passo-narrado passo-narrado--confirmacao is-em-foco missao-alternativa__card">
+                <span class="passo-icone" aria-hidden="true"><img src="images/icone-confirmacao.png" alt="" decoding="async"></span>
+                <div class="passo-narrado__cabecalho">
+                  <div class="passo-narrado__legenda">
+                    <strong>Escolha sua missão</strong>
+                    <small id="missao-alternativa-audio-status" aria-live="polite">Narração pronta</small>
+                  </div>
+                  <div class="voz-controles" aria-label="Controles da narração">
+                    <button class="voz-controle" id="missao-alternativa-repetir" type="button" aria-label="Repetir a narração">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M19 12a7.5 7.5 0 1 1-2.2-5.3L20 12"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="passo-narrado__texto">Ei, você está tentando muitas vezes seguidas. Que tal a gente tentar outra missão? Clique em “Missão 2” ou, se deseja continuar com a mesma, clique em “Continuar”.</p>
+                <div class="passo-narrado__progresso" id="missao-alternativa-progresso" aria-hidden="true"><span></span></div>
+                <audio id="missao-alternativa-audio" preload="none" src="/audio/narracao/repeticao-missao-3x.mp3" aria-label="Narração sobre escolher outra missão ou continuar"></audio>
+                <div class="missao-alternativa__acoes">
+                  <button class="btn-nav btn-nav--forte" id="missao-alternativa-missao-2" type="button">Missão 2</button>
+                  <button class="btn-nav" id="missao-alternativa-continuar" type="button">Continuar</button>
+                </div>
+              </li>
+            </ol>
           </section>
 
           <article class="etapa" data-passo="1">

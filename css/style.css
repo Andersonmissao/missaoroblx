@@ -655,30 +655,7 @@ html[data-device-os="ios"] #wizard > .wizard__nav {
 .ios-step2__status { font-size: 0.84rem; }
 .ios-step2 .passo-narrado.is-concluida { opacity: 0.56; filter: none; }
 
-.missao-alternativa {
-  display: grid;
-  justify-items: center;
-  gap: 0.8rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  text-align: center;
-  animation: entra-etapa 0.4s cubic-bezier(0.16, 1, 0.32, 1);
-}
 .missao-alternativa[hidden] { display: none; }
-.missao-alternativa h3,
-.missao-alternativa p { margin: 0; }
-.missao-alternativa p { color: var(--muted-foreground); }
-.missao-alternativa audio { width: min(100%, 24rem); }
-.missao-alternativa__acoes {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  width: 100%;
-}
-.missao-alternativa__acoes .btn-nav--forte { margin-left: 0; }
 #wizard.wizard--missao-alternativa .etapa,
 #wizard.wizard--missao-alternativa .wizard__nav { display: none; }
 
@@ -1030,6 +1007,27 @@ html[data-device-os="ios"] #wizard > .wizard__nav {
 .passo-narrado__progresso span.is-falando {
   box-shadow: 0 0 0.6rem color-mix(in oklab, var(--gold) 78%, transparent);
 }
+
+.missao-alternativa .link-passos { margin: 0; }
+.missao-alternativa .link-passos li.passo-narrado.missao-alternativa__card {
+  grid-template-rows: 3.6rem auto 0.18rem auto;
+}
+.missao-alternativa__card .passo-narrado__texto {
+  height: auto;
+  overflow: visible;
+}
+.missao-alternativa__card .passo-narrado__progresso {
+  grid-template-columns: minmax(0, 1fr);
+}
+.missao-alternativa__acoes {
+  display: flex;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.missao-alternativa__acoes .btn-nav--forte { margin-left: 0; }
 
 @media (max-width: 420px) {
   .link-passos li.passo-narrado {

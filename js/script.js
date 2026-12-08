@@ -302,6 +302,8 @@
     var aviso_missao_alternativa = document.getElementById("missao-alternativa");
     var audio_missao_alternativa = document.getElementById("missao-alternativa-audio");
     var status_audio_missao_alternativa = document.getElementById("missao-alternativa-audio-status");
+    var progresso_audio_missao_alternativa = document.querySelectorAll("#missao-alternativa-progresso span");
+    var botao_repetir_missao_alternativa = document.getElementById("missao-alternativa-repetir");
     var botao_missao_2 = document.getElementById("missao-alternativa-missao-2");
     var botao_continuar_missao = document.getElementById("missao-alternativa-continuar");
     var total = etapas.length;
@@ -384,20 +386,28 @@
       });
     }
 
+    function reproduzir_audio_missao_alternativa() {
+      if (!audio_missao_alternativa) return;
+      audio_missao_alternativa.currentTime = 0;
+      for (var i = 0; i < progresso_audio_missao_alternativa.length; i++) {
+        progresso_audio_missao_alternativa[i].classList.remove("is-concluida", "is-falando");
+      }
+      if (progresso_audio_missao_alternativa[0]) progresso_audio_missao_alternativa[0].classList.add("is-falando");
+      if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Narração tocando...";
+      var reproducao = audio_missao_alternativa.play();
+      if (reproducao && typeof reproducao.catch === "function") {
+        reproducao.catch(function () {
+          if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Toque no ícone de repetir para ouvir a narração.";
+          if (progresso_audio_missao_alternativa[0]) progresso_audio_missao_alternativa[0].classList.remove("is-falando");
+        });
+      }
+    }
+
     function mostrar_aviso_missao_alternativa() {
       if (!aviso_missao_alternativa) throw new Error("O aviso de missão alternativa não está disponível.");
       aviso_missao_alternativa.hidden = false;
       wizard.classList.add("wizard--missao-alternativa");
-      if (audio_missao_alternativa) {
-        audio_missao_alternativa.currentTime = 0;
-        var reproducao = audio_missao_alternativa.play();
-        if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "";
-        if (reproducao && typeof reproducao.catch === "function") {
-          reproducao.catch(function () {
-            if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Se a narração não iniciar, toque em reproduzir no controle de áudio.";
-          });
-        }
-      }
+      reproduzir_audio_missao_alternativa();
     }
 
     function ocultar_aviso_missao_alternativa() {
@@ -407,7 +417,26 @@
         audio_missao_alternativa.pause();
         audio_missao_alternativa.currentTime = 0;
       }
+      for (var i = 0; i < progresso_audio_missao_alternativa.length; i++) {
+        progresso_audio_missao_alternativa[i].classList.remove("is-concluida", "is-falando");
+      }
     }
+
+    if (audio_missao_alternativa) {
+      audio_missao_alternativa.addEventListener("ended", function () {
+        if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Narração concluída";
+        if (progresso_audio_missao_alternativa[0]) {
+          progresso_audio_missao_alternativa[0].classList.remove("is-falando");
+          progresso_audio_missao_alternativa[0].classList.add("is-concluida");
+        }
+      });
+      audio_missao_alternativa.addEventListener("error", function () {
+        if (status_audio_missao_alternativa) status_audio_missao_alternativa.textContent = "Não foi possível carregar a narração.";
+        if (progresso_audio_missao_alternativa[0]) progresso_audio_missao_alternativa[0].classList.remove("is-falando");
+      });
+    }
+
+    if (botao_repetir_missao_alternativa) botao_repetir_missao_alternativa.addEventListener("click", reproduzir_audio_missao_alternativa);
 
     if (botao_continuar_missao) botao_continuar_missao.addEventListener("click", function () {
       ocultar_aviso_missao_alternativa();
