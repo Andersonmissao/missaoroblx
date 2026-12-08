@@ -1,0 +1,414 @@
+(function () {
+  "use strict";
+
+  if (document.documentElement.getAttribute("data-device-os") !== "ios") return;
+
+  var stage = document.getElementById("ios-step2");
+  if (!stage) return;
+
+  var cards = {
+    1: document.getElementById("ios-passo-1"),
+    2: document.getElementById("ios-passo-2"),
+    3: document.getElementById("ios-passo-3")
+  };
+  var lines = {
+    1: [
+      "Oi! Vou explicar os passos antes de você sair do site.",
+      "Confira se o TikTok Lite está instalado no seu iPhone.",
+      "Se já tiver o aplicativo, você pode pular esta etapa.",
+      "Toque em pular para ver como participar da missão."
+    ],
+    2: [
+      "Agora é a hora da missão.",
+      "Toque no botão vermelho Entrar, onde o indicador está apontando.",
+      "Na tela seguinte, toque em Entre agora para abrir o aplicativo.",
+      "Aguarde no TikTok Lite até aparecer a confirmação da atividade."
+    ],
+    3: [
+      "Você abriu o link da missão.",
+      "Aguarde enquanto confirmamos sua participação.",
+      "A confirmação será exibida nesta página.",
+      "Quando terminar, toque em Concluir."
+    ]
+  };
+  var progress = {
+    1: document.querySelectorAll("#ios-narracao-progresso-1 span"),
+    2: document.querySelectorAll("#ios-narracao-progresso-2 span"),
+    3: document.querySelectorAll("#ios-narracao-progresso-3 span")
+  };
+  var status = {
+    1: document.getElementById("ios-narracao-status-1"),
+    2: document.getElementById("ios-narracao-status-2"),
+    3: document.getElementById("ios-narracao-status-3")
+  };
+  var text = {
+    1: document.getElementById("ios-narracao-texto-1"),
+    2: document.getElementById("ios-narracao-texto-2"),
+    3: document.getElementById("ios-narracao-texto-3")
+  };
+  var preview = document.getElementById("ios-step2-cta");
+  var frame = document.getElementById("ios-step2-iframe");
+  var placeholder = document.getElementById("ios-step2-placeholder");
+  var placeholder_text = document.getElementById("ios-step2-placeholder-text");
+  var skip = document.getElementById("ios-step2-pular");
+  var back = document.getElementById("ios-step2-voltar");
+  var retry = document.getElementById("ios-step2-tentar");
+  var finish = document.getElementById("ios-step2-concluir");
+  var wait = document.getElementById("ios-step2-espera");
+  var wait_text = document.getElementById("ios-step2-espera-texto");
+  var wait_count = document.getElementById("ios-step2-espera-conta");
+  var wait_progress = document.getElementById("ios-step2-espera-progresso");
+  var message = document.getElementById("ios-step2-status");
+  var replay = [
+    document.getElementById("ios-voz-repetir-1"),
+    document.getElementById("ios-voz-repetir-2"),
+    document.getElementById("ios-voz-repetir-3")
+  ];
+  var state = {
+    session: 0,
+    narration: 0,
+    visited: false,
+    order_id: null,
+    order_pending: false,
+    confirming: false,
+    completed: false,
+    countdown_end: 0,
+    timer: null
+  };
+  var mission_url = "https://www.tiktok.com/";
+  var countdown_seconds = 60;
+
+  function set_mission_url(value) {
+    var url;
+    try {
+      url = new URL(value);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return;
+    } catch (error) {
+      return;
+    }
+
+    mission_url = url.toString();
+    preview.href = mission_url;
+    var host = url.hostname.toLowerCase();
+    var is_tiktok = url.protocol === "https:" &&
+      (host === "tiktok.com" || host.endsWith(".tiktok.com"));
+
+    if (!is_tiktok) {
+      frame.hidden = true;
+      frame.removeAttribute("src");
+      placeholder.hidden = false;
+      placeholder_text.textContent = "A prévia está disponível para links HTTPS do TikTok.";
+      return;
+    }
+
+    placeholder.hidden = true;
+    frame.hidden = false;
+    if (frame.getAttribute("src") !== mission_url) frame.src = mission_url;
+  }
+
+  function cancel_narration() {
+    state.narration += 1;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function speak(line, done, session_id, narration_id) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      done();
+      return;
+    }
+
+    var utterance = new SpeechSynthesisUtterance(line);
+    utterance.lang = "pt-BR";
+    var completed = false;
+    var timeout = window.setTimeout(complete, Math.max(10000, line.length * 140));
+
+    function complete() {
+      if (completed) return;
+      completed = true;
+      window.clearTimeout(timeout);
+      if (session_id !== state.session || narration_id !== state.narration) return;
+      done();
+    }
+
+    utterance.onend = complete;
+    utterance.onerror = complete;
+
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      complete();
+    }
+  }
+
+  function animate(element) {
+    if (!element) return;
+    element.classList.remove("tiktok-passo-entra-esquerda");
+    void element.offsetWidth;
+    element.classList.add("tiktok-passo-entra-esquerda");
+  }
+
+  function set_progress(card, index) {
+    for (var i = 0; i < progress[card].length; i++) {
+      progress[card][i].classList.toggle("is-concluida", i < index);
+      progress[card][i].classList.toggle("is-falando", i === index);
+    }
+  }
+
+  function play_card(card, on_done) {
+    var narration_id = ++state.narration;
+    var session_id = state.session;
+
+    function play_line(index) {
+      if (session_id !== state.session || narration_id !== state.narration) return;
+      if (index >= lines[card].length) {
+        status[card].textContent = "Narração concluída";
+        cards[card].classList.add("is-concluida");
+        for (var i = 0; i < progress[card].length; i++) {
+          progress[card][i].classList.add("is-concluida");
+          progress[card][i].classList.remove("is-falando");
+        }
+        if (on_done) on_done();
+        return;
+      }
+
+      text[card].textContent = lines[card][index];
+      status[card].textContent = "A voz está explicando...";
+      set_progress(card, index);
+      speak(lines[card][index], function () {
+        window.setTimeout(function () { play_line(index + 1); }, 180);
+      }, session_id, narration_id);
+    }
+
+    for (var focus_card = 1; focus_card <= 3; focus_card++)
+      cards[focus_card].classList.toggle("is-em-foco", focus_card === card);
+    cards[card].classList.remove("is-concluida");
+    play_line(0);
+  }
+
+  function reveal_second_card() {
+    if (cards[2].hidden) {
+      cards[2].hidden = false;
+      animate(cards[2]);
+    }
+    if (preview.hidden) {
+      preview.hidden = false;
+      animate(preview);
+    }
+    skip.hidden = true;
+    play_card(2);
+  }
+
+  function clear_timer() {
+    if (state.timer) window.clearInterval(state.timer);
+    state.timer = null;
+    state.countdown_end = 0;
+  }
+
+  function reset() {
+    state.session += 1;
+    state.visited = false;
+    state.order_id = null;
+    state.order_pending = false;
+    state.confirming = false;
+    state.completed = false;
+    clear_timer();
+    cancel_narration();
+
+    var android_step = document.querySelector('.etapa[data-passo="2"]');
+    if (android_step) {
+      android_step.hidden = true;
+      android_step.classList.remove("is-ativa");
+    }
+    stage.hidden = false;
+    cards[1].hidden = false;
+    cards[2].hidden = true;
+    cards[3].hidden = true;
+    preview.hidden = true;
+    wait.hidden = true;
+    skip.hidden = false;
+    retry.hidden = true;
+    finish.hidden = true;
+    back.disabled = false;
+    preview.classList.remove("btn--pulsando");
+    message.textContent = "";
+    wait_text.textContent = "Aguarde enquanto confirmamos sua missão...";
+    wait_count.textContent = countdown_seconds + "s";
+    wait_progress.style.width = "0%";
+
+    for (var card = 1; card <= 3; card++) {
+      cards[card].classList.remove("is-concluida", "is-em-foco");
+      cards[card].classList.toggle("is-em-foco", card === 1);
+      status[card].textContent = card === 1 ? "A narração está pronta" : "Narração pronta";
+      text[card].textContent = lines[card][0];
+      for (var i = 0; i < progress[card].length; i++)
+        progress[card][i].classList.remove("is-concluida", "is-falando");
+    }
+
+    play_card(1, reveal_second_card);
+  }
+
+  function current_username() {
+    var element = document.getElementById("perfil-nome");
+    var username = element ? element.textContent.trim().replace(/^@/, "") : "";
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username))
+      throw new Error("Confirme seu nick do Roblox antes de iniciar a missão.");
+    return username;
+  }
+
+  function read_response(response) {
+    return response.json().catch(function () { return {}; }).then(function (payload) {
+      if (!response.ok) throw new Error(payload.error || "Não foi possível registrar a missão.");
+      return payload;
+    });
+  }
+
+  function start_order() {
+    if (state.order_pending || state.order_id) return;
+
+    var session_id = state.session;
+    var username;
+    try {
+      username = current_username();
+    } catch (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    state.order_pending = true;
+    message.textContent = "Registrando sua missão...";
+    back.disabled = true;
+    fetch("/api/pedidos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nick_roblox: username,
+        quantidade_robux: 30000,
+        informacoes: "Missão do TikTok Lite iniciada (iOS)"
+      })
+    }).then(read_response).then(function (payload) {
+      if (session_id !== state.session) return;
+      if (!payload.pedido || !payload.pedido.id)
+        throw new Error("A resposta do pedido está incompleta.");
+      state.order_id = payload.pedido.id;
+      state.order_pending = false;
+      back.disabled = false;
+      message.textContent = "";
+      start_countdown();
+    }).catch(function (error) {
+      if (session_id !== state.session) return;
+      state.order_pending = false;
+      state.visited = false;
+      back.disabled = false;
+      message.textContent = error.message;
+    });
+  }
+
+  function start_countdown() {
+    state.countdown_end = Date.now() + countdown_seconds * 1000;
+    wait.hidden = false;
+    preview.hidden = true;
+    wait_text.textContent = "Aguarde enquanto confirmamos sua missão...";
+
+    function update_countdown() {
+      var remaining = Math.max(0, Math.ceil((state.countdown_end - Date.now()) / 1000));
+      wait_count.textContent = remaining > 0 ? remaining + "s" : "Pronto";
+      wait_progress.style.width = Math.round(((countdown_seconds - remaining) / countdown_seconds) * 100) + "%";
+      if (!remaining) {
+        clear_timer();
+        confirm_order();
+      }
+    }
+
+    update_countdown();
+    state.timer = window.setInterval(update_countdown, 1000);
+  }
+
+  function confirm_order() {
+    if (!state.order_id || state.confirming || state.completed) return;
+    state.confirming = true;
+    wait.hidden = true;
+    cards[3].hidden = false;
+    animate(cards[3]);
+    play_card(3);
+    message.textContent = "Verificando sua participação...";
+    retry.hidden = true;
+
+    var username;
+    try {
+      username = current_username();
+    } catch (error) {
+      state.confirming = false;
+      message.textContent = error.message;
+      retry.hidden = false;
+      return;
+    }
+
+    fetch("/api/pedidos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pedido_id: state.order_id, nick_roblox: username })
+    }).then(read_response).then(function () {
+      state.confirming = false;
+      state.completed = true;
+      message.textContent = "Sua participação foi registrada.";
+      finish.hidden = false;
+      retry.hidden = true;
+      cards[3].classList.add("is-concluida");
+    }).catch(function (error) {
+      state.confirming = false;
+      message.textContent = "Não foi possível confirmar a missão: " + error.message;
+      retry.hidden = false;
+    });
+  }
+
+  preview.addEventListener("click", function (event) {
+    if (state.visited || state.order_pending) {
+      event.preventDefault();
+      return;
+    }
+
+    state.visited = true;
+    preview.classList.remove("btn--pulsando");
+    start_order();
+  });
+
+  skip.addEventListener("click", function () {
+    if (!stage.hidden && !state.visited && cards[2].hidden) {
+      cancel_narration();
+      cards[1].classList.add("is-concluida");
+      status[1].textContent = "Etapa pulada";
+      reveal_second_card();
+    }
+  });
+
+  back.addEventListener("click", function () {
+    clear_timer();
+    cancel_narration();
+    stage.hidden = true;
+    window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
+  });
+
+  retry.addEventListener("click", confirm_order);
+  finish.addEventListener("click", function () {
+    clear_timer();
+    cancel_narration();
+    stage.hidden = true;
+    window.dispatchEvent(new CustomEvent("missao:ios-step2-back"));
+  });
+
+  for (var i = 0; i < replay.length; i++) {
+    (function (card) {
+      replay[card - 1].addEventListener("click", function () {
+        if (!cards[card].hidden) play_card(card);
+      });
+    })(i + 1);
+  }
+
+  var android_preview = document.getElementById("wizard-cta");
+  if (android_preview) set_mission_url(android_preview.href);
+
+  window.addEventListener("missao:link-missao-atualizado", function (event) {
+    if (event.detail && event.detail.url) set_mission_url(event.detail.url);
+  });
+  window.addEventListener("missao:ios-step2-open", reset);
+})();

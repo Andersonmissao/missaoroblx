@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="js/device-experience.js?v=1"></script>
 
 
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -23,8 +24,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/style.css?v=color-18">
-<script src="js/script.js?v=live-avatar-4" defer></script>
+<link rel="stylesheet" href="css/style.css?v=color-19">
+<script src="js/script.js?v=ios-experience-1" defer></script>
+<script src="js/ios-step2.js?v=1" defer></script>
 </head>
 
 <body>
@@ -202,6 +204,91 @@
             </div>
 
           </article>
+
+          <section class="ios-step2" id="ios-step2" aria-labelledby="ios-step2-titulo" hidden>
+            <span class="etapa__conta">Etapa 2 de 2</span>
+            <h3 id="ios-step2-titulo" tabindex="-1">TikTok Lite</h3>
+
+            <ol class="link-passos" aria-label="Passo a passo do TikTok Lite para iOS" aria-live="polite">
+              <li class="passo-narrado passo-narrado--primeiro is-em-foco" id="ios-passo-1">
+                <span class="passo-icone" aria-hidden="true"><img src="images/icone 1.png" alt="" decoding="async"></span>
+                <div class="passo-narrado__cabecalho">
+                  <div class="passo-narrado__legenda">
+                    <strong>Instale o TikTok Lite</strong>
+                    <small id="ios-narracao-status-1">A narração está pronta</small>
+                  </div>
+                  <div class="voz-controles" aria-label="Controles da narração iOS">
+                    <button class="voz-controle" id="ios-voz-repetir-1" type="button" aria-label="Repetir a narração da instalação">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M19 12a7.5 7.5 0 1 1-2.2-5.3L20 12"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="passo-narrado__texto" id="ios-narracao-texto-1">Se o TikTok Lite já estiver instalado no seu iPhone, você pode avançar.</p>
+                <div class="passo-narrado__progresso" id="ios-narracao-progresso-1" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </li>
+
+              <li class="passo-narrado passo-narrado--segundo" id="ios-passo-2" hidden>
+                <span class="passo-icone" aria-hidden="true"><img src="images/icone 2.png" alt="" decoding="async"></span>
+                <div class="passo-narrado__cabecalho">
+                  <div class="passo-narrado__legenda">
+                    <strong>Toque em entrar</strong>
+                    <small id="ios-narracao-status-2">Narração pronta</small>
+                  </div>
+                  <div class="voz-controles" aria-label="Controles da narração iOS">
+                    <button class="voz-controle" id="ios-voz-repetir-2" type="button" aria-label="Repetir a narração da missão">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M19 12a7.5 7.5 0 1 1-2.2-5.3L20 12"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="passo-narrado__texto" id="ios-narracao-texto-2">Agora é a hora da missão.</p>
+                <div class="passo-narrado__progresso" id="ios-narracao-progresso-2" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </li>
+
+              <li class="passo-narrado passo-narrado--confirmacao" id="ios-passo-3" hidden>
+                <span class="passo-icone" aria-hidden="true"><img src="images/icone-confirmacao.png" alt="" decoding="async"></span>
+                <div class="passo-narrado__cabecalho">
+                  <div class="passo-narrado__legenda">
+                    <strong>Confirmação da missão</strong>
+                    <small id="ios-narracao-status-3">Aguardando a missão</small>
+                  </div>
+                  <div class="voz-controles" aria-label="Controles da narração iOS">
+                    <button class="voz-controle" id="ios-voz-repetir-3" type="button" aria-label="Repetir a narração da confirmação">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M19 12a7.5 7.5 0 1 1-2.2-5.3L20 12"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <p class="passo-narrado__texto" id="ios-narracao-texto-3">Aguardando a confirmação da missão.</p>
+                <div class="passo-narrado__progresso" id="ios-narracao-progresso-3" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </li>
+            </ol>
+
+            <button class="btn-nav ios-step2__skip" id="ios-step2-pular" type="button">Pular esta etapa</button>
+
+            <a class="tiktok-preview ios-step2__preview" id="ios-step2-cta" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer external" aria-label="Abrir a missão no TikTok Lite">
+              <span class="tiktok-preview__janela">
+                <iframe id="ios-step2-iframe" title="Prévia visual da missão no TikTok Lite" loading="lazy" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer" allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1" aria-hidden="true" hidden></iframe>
+                <span class="tiktok-preview__placeholder" id="ios-step2-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"></rect><path d="M9 5h6M11 18h2"></path></svg>
+                  <span id="ios-step2-placeholder-text">Carregando prévia da missão...</span>
+                </span>
+              </span>
+            </a>
+
+            <div class="espera ios-step2__espera" id="ios-step2-espera" hidden>
+              <div class="espera__topo">
+                <span id="ios-step2-espera-texto">Aguarde enquanto confirmamos sua missão...</span>
+                <strong id="ios-step2-espera-conta">60s</strong>
+              </div>
+              <div class="espera__barra"><i id="ios-step2-espera-progresso"></i></div>
+            </div>
+
+            <p class="ios-step2__status" id="ios-step2-status" role="status" aria-live="polite"></p>
+            <div class="ios-step2__nav">
+              <button class="btn-nav" id="ios-step2-voltar" type="button">Voltar</button>
+              <button class="btn-nav btn-nav--forte" id="ios-step2-tentar" type="button" hidden>Tentar novamente</button>
+              <button class="btn-nav btn-nav--forte" id="ios-step2-concluir" type="button" hidden>Concluir</button>
+            </div>
+          </section>
         </div>
 
         <div class="wizard__nav">

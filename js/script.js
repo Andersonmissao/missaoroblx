@@ -700,19 +700,23 @@
 
       if (atual === PASSO_TIKTOK && !etapa_tiktok_narrada) {
         etapa_tiktok_narrada = true;
-        if (passo_tiktok_1) passo_tiktok_1.hidden = false;
-        if (passo_tiktok_2) passo_tiktok_2.hidden = true;
-        if (passo_tiktok_3) passo_tiktok_3.hidden = true;
-        if (imagem_confirmacao) imagem_confirmacao.hidden = true;
-        if (cta) cta.hidden = true;
-        if (botao_pular) botao_pular.hidden = false;
-        limpar_linha_narrada(1, voz_mutada ? "Narração silenciada" : "A voz está explicando...");
-        limpar_linha_narrada(2, voz_mutada ? "Narração silenciada" : "Narração pronta");
-        if (voz_mutada) transicionar_para_passo_tiktok_2(false);
-        else narrar_etapas_passo_1(
-          0,
-          function () { transicionar_para_passo_tiktok_2(true); }
-        );
+        if (document.documentElement.getAttribute("data-device-os") === "ios") {
+          window.dispatchEvent(new CustomEvent("missao:ios-step2-open"));
+        } else {
+          if (passo_tiktok_1) passo_tiktok_1.hidden = false;
+          if (passo_tiktok_2) passo_tiktok_2.hidden = true;
+          if (passo_tiktok_3) passo_tiktok_3.hidden = true;
+          if (imagem_confirmacao) imagem_confirmacao.hidden = true;
+          if (cta) cta.hidden = true;
+          if (botao_pular) botao_pular.hidden = false;
+          limpar_linha_narrada(1, voz_mutada ? "Narração silenciada" : "A voz está explicando...");
+          limpar_linha_narrada(2, voz_mutada ? "Narração silenciada" : "Narração pronta");
+          if (voz_mutada) transicionar_para_passo_tiktok_2(false);
+          else narrar_etapas_passo_1(
+            0,
+            function () { transicionar_para_passo_tiktok_2(true); }
+          );
+        }
       } else if (atual !== PASSO_TIKTOK) {
         etapa_tiktok_narrada = false;
         if (etapa_anterior === PASSO_TIKTOK) {
@@ -750,7 +754,8 @@
       }
 
       if (navegacao) navegacao.hidden = atual === PASSO_PERFIL || (atual === PASSO_TIKTOK && visitou_tiktok && tiktok_restante === 0 && !confirmacao_falhou);
-      if (atual === PASSO_TIKTOK) carregar_previa_tiktok();
+      if (atual === PASSO_TIKTOK && document.documentElement.getAttribute("data-device-os") !== "ios")
+        carregar_previa_tiktok();
       seguir.hidden = atual === PASSO_TIKTOK && !confirmacao_falhou;
       var trava = etapa_bloqueada(atual);
       seguir.disabled = trava !== "";
@@ -897,6 +902,17 @@
       mostrar(n, true);
     };
 
+    if (document.documentElement.getAttribute("data-device-os") === "ios") {
+      window.addEventListener("missao:ios-step2-back", function () {
+        var android_step = wizard.querySelector('.etapa[data-passo="2"]');
+        if (android_step) {
+          android_step.hidden = true;
+          android_step.classList.remove("is-ativa");
+        }
+        ir_para_etapa(PASSO_PERFIL);
+      });
+    }
+
     mostrar(atual, false);
   }
 
@@ -943,6 +959,10 @@
       }
       cta.href = link.toString();
       atualizar_previa(link);
+      if (document.documentElement.getAttribute("data-device-os") === "ios")
+        window.dispatchEvent(new CustomEvent("missao:link-missao-atualizado", {
+          detail: { url: link.toString() }
+        }));
     };
   }
 

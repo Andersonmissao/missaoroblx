@@ -632,6 +632,29 @@ p { text-wrap: pretty; }
 .has-js .etapa { display: none; }
 .has-js .etapa.is-ativa { display: grid; }
 
+html[data-device-os="ios"] #wizard > .wizard__nav {
+  display: none !important;
+}
+
+.ios-step2 {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  animation: entra-etapa 0.4s cubic-bezier(0.16, 1, 0.32, 1);
+}
+
+.ios-step2__preview[hidden] { display: none; }
+
+.ios-step2__nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: -0.15rem;
+}
+
+.ios-step2__status:empty { display: none; }
+.ios-step2__status { font-size: 0.84rem; }
+.ios-step2 .passo-narrado.is-concluida { opacity: 0.56; filter: none; }
+
 .etapa {
   display: grid;
   gap: 0.8rem;
